@@ -128,6 +128,10 @@ def main():
     css = css.replace("/*__RELOOP_FONTS__*/", _fontlar())
     data_json = json.dumps(veri(), ensure_ascii=False, separators=(",", ":"))
     js = js.replace("__RELOOP_DATA__", data_json)
+    i18n = {lang: json.loads(_oku(f"i18n/{lang}.json")) for lang in ("tr", "en")}
+    if "__RELOOP_I18N__" not in js:
+        raise SystemExit("ui/app.js içinde __RELOOP_I18N__ yer tutucusu yok!")
+    js = js.replace("__RELOOP_I18N__", json.dumps(i18n, ensure_ascii=False, separators=(",", ":")))
     html = shell.replace("/*__RELOOP_CSS__*/", css).replace("/*__RELOOP_JS__*/", js)
     with open("reloop_app.html", "w", encoding="utf-8") as f:
         f.write(html)
