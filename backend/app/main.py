@@ -132,7 +132,17 @@ if _VENDOR.exists():
 # Arayüzü backend'in KENDİSİNDEN servis et → tek adres (http://127.0.0.1:8000/app),
 # file:// sürtünmesi yok, aynı origin olduğu için 12 sekme de otomatik CANLI gelir
 # (arayüz API_BASE'i location.origin yapar; ?api= gerekmez, CORS gerekmez).
-_APP_HTML = Path(__file__).resolve().parent.parent.parent / "reloop_app.html"
+def _find_app_html() -> Path:
+    """reloop_app.html motor çekirdeğinin (reloop.py) yanındadır: geliştirmede proje
+    kökü, Docker imajında /srv. İkisini de bulmak için motor yolu çözücüsü kullanılır."""
+    from ._enginepath import ensure_engine_on_path
+    try:
+        return Path(ensure_engine_on_path()) / "reloop_app.html"
+    except RuntimeError:
+        return Path(__file__).resolve().parent.parent.parent / "reloop_app.html"
+
+
+_APP_HTML = _find_app_html()
 
 
 @app.get("/app", tags=["Sistem"], summary="ReLoop arayüzü (tek sayfa)", include_in_schema=False)

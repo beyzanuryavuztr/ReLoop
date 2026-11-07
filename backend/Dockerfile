@@ -17,6 +17,8 @@ RUN pip install --no-cache-dir -r requirements-postgres.txt
 
 # Motor çekirdeği (tek doğruluk kaynağı) — RELOOP_ENGINE_DIR=/srv ile bulunur.
 COPY reloop.py seed.py /srv/
+# Arayüz (tek dosya, build_app.py çıktısı) → /app
+COPY reloop_app.html /srv/
 COPY backend/app /srv/app
 COPY backend/alembic /srv/alembic
 COPY backend/alembic.ini /srv/alembic.ini

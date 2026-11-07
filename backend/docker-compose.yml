@@ -1,15 +1,17 @@
 # ReLoop backend — PostgreSQL + FastAPI (prod benzeri).
 # Çalıştır:  docker compose up --build
-# Swagger:   http://localhost:8000/docs
+# Arayüz:    http://localhost:8000/app     Swagger: http://localhost:8000/docs
+# Parola ve anahtarlar ortamdan gelir (yanına .env koyabilirsin; .env git'e girmez):
+#   POSTGRES_PASSWORD=...   RELOOP_ADMIN_KEY=...   RELOOP_SEED_DEMO_USERS=false (gerçek dağıtım)
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: reloop
-      POSTGRES_PASSWORD: reloop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reloop}   # yerel demo varsayılanı; gerçek dağıtımda değiştir
       POSTGRES_DB: reloop
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"   # veritabanı yalnız bu makineden erişilebilir
     volumes:
       - reloop_pg:/var/lib/postgresql/data
     healthcheck:
@@ -23,8 +25,10 @@ services:
       context: ..                 # proje kökü — motor çekirdeği de bağlama girer
       dockerfile: backend/Dockerfile
     environment:
-      RELOOP_DATABASE_URL: postgresql+psycopg://reloop:reloop@db:5432/reloop
+      RELOOP_DATABASE_URL: postgresql+psycopg://reloop:${POSTGRES_PASSWORD:-reloop}@db:5432/reloop
       RELOOP_ENGINE_DIR: /srv
+      RELOOP_ADMIN_KEY: ${RELOOP_ADMIN_KEY:-}            # boşsa /admin/* kapalı (fail-closed)
+      RELOOP_SEED_DEMO_USERS: ${RELOOP_SEED_DEMO_USERS:-true}
     ports:
       - "8000:8000"
     depends_on:
