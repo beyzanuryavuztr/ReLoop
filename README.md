@@ -145,7 +145,7 @@ MatchScore = 0.30·fibre + 0.20·logistics + 0.15·quantity + 0.15·price + 0.10
 ## Tests
 
 ```bash
-cd backend && pip install -r requirements-dev.txt && pytest -q   # 72 tests
+cd backend && pip install -r requirements-dev.txt && pytest -q   # 73 tests
 python build_app.py && node parite_testi.js                        # 20 Python ↔ JS parity checks
 python i18n/check_i18n.py                                          # TR/EN dictionary consistency
 ```

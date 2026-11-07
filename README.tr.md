@@ -67,7 +67,7 @@ Başlatıcı sanal ortamı kurar, boş bir port bulur ve tarayıcıda **http://1
 ## Testler
 
 ```bash
-cd backend && pip install -r requirements-dev.txt && pytest -q   # 72 test
+cd backend && pip install -r requirements-dev.txt && pytest -q   # 73 test
 python build_app.py && node parite_testi.js                        # 20 Python ↔ JS parite kontrolü
 python i18n/check_i18n.py                                          # TR/EN sözlük tutarlılığı
 ```
