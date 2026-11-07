@@ -281,7 +281,8 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;font-size:.8
 .mrow[aria-selected=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .score-ring{flex:0 0 46px;width:46px;height:46px}
 .mrow .mid{flex:1;min-width:0}
-.mrow .mid .l1{font-weight:650;font-size:.92rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mrow .mid .l1{font-weight:650;font-size:.92rem;line-height:1.5}
+.mrow .mid .l1 .tag{margin-left:4px;vertical-align:1px}
 .mrow .mid .l2{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .chevrons{flex:0 0 auto;color:var(--muted);font-size:.78rem;text-align:right;font-family:var(--mono)}
 
@@ -535,6 +536,11 @@ html.present .btn-present{background:var(--surface-3);color:var(--ink);border:1p
   .mhero{grid-template-columns:1fr}
   .wire{height:70px}
   .party.right{text-align:left}
+}
+@media(max-width:620px){
+  .talep-row{flex-direction:column;align-items:stretch}
+  .talep-sel{min-width:0!important;width:100%}
+  #talep-ozet{flex-wrap:wrap;flex:1 1 auto!important}
 }
 @media(max-width:640px){
   .topbar .wrap{gap:8px;height:auto;min-height:60px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
