@@ -60,6 +60,28 @@ set PORT=8000
 for /f %%p in ('"%VENV_PY%" find_port.py') do set PORT=%%p
 set URL=http://127.0.0.1:%PORT%/app
 
+REM Demo modu: arayuzdeki "Demoyu sifirla" sunucudaki ornek veriyi de yeniler
+set RELOOP_DEMO_MODE=true
+set HOST=127.0.0.1
+if /i "%~1"=="stant" goto :stand
+goto :run
+
+:stand
+REM --- STANT MODU: ayni Wi-Fi'daki telefonlar QR ile pasaportu acabilsin ---
+set HOST=0.0.0.0
+set LANIP=127.0.0.1
+for /f %%i in ('"%VENV_PY%" lan_ip.py') do set LANIP=%%i
+set RELOOP_PUBLIC_BASE_URL=http://%LANIP%:%PORT%
+echo.
+echo ======================================================================
+echo   STANT MODU / STAND MODE
+echo   Telefonlar ayni Wi-Fi'da olmali. Phones must be on the same Wi-Fi.
+echo   QR adresi / QR address:  %RELOOP_PUBLIC_BASE_URL%
+echo   Windows Guvenlik Duvari sorarsa: "Ozel aglar" icin IZIN VERIN.
+echo   If Windows Firewall asks: ALLOW access on private networks.
+echo ======================================================================
+
+:run
 echo.
 echo ^>^> Backend baslatiliyor...
 echo ^>^> Arayuz:  %URL%
@@ -70,7 +92,7 @@ REM Tarayiciyi birkac saniye sonra ac
 start "" cmd /c "timeout /t 4 >nul & start %URL%"
 
 REM Backend'i baslat (bu pencerede calisir; kapatmak icin pencereyi kapatin)
-"%VENV_PY%" -m uvicorn app.main:app --host 127.0.0.1 --port %PORT%
+"%VENV_PY%" -m uvicorn app.main:app --host %HOST% --port %PORT%
 pause
 exit /b 0
 

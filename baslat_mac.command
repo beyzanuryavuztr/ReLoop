@@ -83,6 +83,23 @@ PORT="$("$VENV_PY" find_port.py)"
 [ -z "$PORT" ] && PORT=8000
 URL="http://127.0.0.1:${PORT}/app"
 
+# Demo modu: arayüzdeki "Demoyu sıfırla" sunucudaki örnek veriyi de yeniler
+export RELOOP_DEMO_MODE=true
+HOST="127.0.0.1"
+if [ "${1:-}" = "stant" ] || [ "${RELOOP_STAND:-}" = "1" ]; then
+  # --- STANT MODU: aynı Wi-Fi'daki telefonlar QR ile pasaportu açabilsin ---
+  HOST="0.0.0.0"
+  LANIP="$("$VENV_PY" lan_ip.py)"
+  export RELOOP_PUBLIC_BASE_URL="http://${LANIP}:${PORT}"
+  echo ""
+  echo "======================================================================"
+  echo "  STANT MODU / STAND MODE"
+  echo "  Telefonlar aynı Wi-Fi'da olmalı. Phones must be on the same Wi-Fi."
+  echo "  QR adresi / QR address:  ${RELOOP_PUBLIC_BASE_URL}"
+  echo "  macOS gelen bağlantıyı sorarsa: İZİN VER. If macOS asks: ALLOW."
+  echo "======================================================================"
+fi
+
 echo ""
 echo ">> Backend başlatılıyor..."
 echo ">> Arayüz:   ${URL}"
@@ -90,7 +107,7 @@ echo ">> API/Swagger:  http://127.0.0.1:${PORT}/docs"
 echo ""
 
 # uvicorn'u arka planda başlat
-"$VENV_PY" -m uvicorn app.main:app --host 127.0.0.1 --port "${PORT}" &
+"$VENV_PY" -m uvicorn app.main:app --host "${HOST}" --port "${PORT}" &
 SERVER_PID=$!
 
 # Sunucu ölürse pencere de temiz kapansın
