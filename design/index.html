@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLoop — Görsel yön karşılaştırma</title>
+<style>
+:root{--bg:#f4f4f2;--ink:#111;--muted:#666;--line:#ddd}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0c0e;--ink:#eee;--muted:#999;--line:#2a2a2e}}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0}
+header p{margin:0;color:var(--muted);font-size:13px}
+.ctl{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px}
+.grid.single{grid-template-columns:1fr}
+figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figcaption{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line)}
+figcaption b{font-size:14px}
+.frame{height:78vh;overflow:hidden;position:relative}
+iframe{border:0;width:1440px;height:calc(78vh / var(--z));transform:scale(var(--z));transform-origin:0 0}
+.grid.single iframe{width:100%;height:78vh;transform:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>ReLoop · 3 görsel yön</h1>
+  <p>Her maket aynı içeriği gösterir. Maketin içindeki ◐ ile tek tek, buradan hepsini birden tema değiştirebilirsin.</p>
+  <div class="ctl">
+    <button id="dark" class="on">Koyu</button><button id="light">Açık</button>
+    <button id="side" class="on">Yan yana</button><button id="one">Tek tek büyük</button>
+  </div>
+</header>
+<div class="grid" id="g">
+  <figure><figcaption><b>A — Atelier</b> · dokuma + resmî belge · Fraunces + Inter · indigo iplik</figcaption><div class="frame"><iframe src="a-atelier.html" title="A"></iframe></div></figure>
+  <figure><figcaption><b>B — Ledger</b> · veri altyapısı · Inter Tight + JetBrains Mono · amber sinyal</figcaption><div class="frame"><iframe src="b-ledger.html" title="B"></iframe></div></figure>
+  <figure><figcaption><b>C — Spectrum</b> · iplik ışığı · Sora + IBM Plex Mono · indigo→magenta→mercan</figcaption><div class="frame"><iframe src="c-spectrum.html" title="C"></iframe></div></figure>
+</div>
+<script>
+const g=document.getElementById('g');
+function fit(){document.querySelectorAll('.frame').forEach(f=>{f.style.setProperty('--z',f.clientWidth/1440)})}
+addEventListener('resize',fit);fit();
+function theme(t){document.querySelectorAll('iframe').forEach(i=>{i.src=i.getAttribute('src').split('?')[0]+'?theme='+t});
+  dark.classList.toggle('on',t==='dark');light.classList.toggle('on',t==='light')}
+dark.onclick=()=>theme('dark');light.onclick=()=>theme('light');
+side.onclick=()=>{g.classList.remove('single');side.classList.add('on');one.classList.remove('on');fit()};
+one.onclick=()=>{g.classList.add('single');one.classList.add('on');side.classList.remove('on')};
+</script>
+</body>
+</html>
