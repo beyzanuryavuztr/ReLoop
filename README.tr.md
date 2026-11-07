@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/overview.png" alt="ReLoop — genel bakış ekranı" width="100%">
+  <img src="docs/demo.gif" alt="ReLoop demo — genel bakış, pasaport, pazar, menşe, kamu panosu" width="100%">
 </p>
 
 <h1 align="center">ReLoop</h1>
