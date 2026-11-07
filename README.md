@@ -181,6 +181,8 @@ The suites cover:
 | `backend/` | FastAPI app, Alembic migrations, tests, Docker |
 | `parite_testi.js` | Python ↔ JS engine parity test |
 | `baslat_*.bat` / `baslat_*.command` | Double-click launchers (normal and stand mode) |
+| `docs/` | Screenshots and the design exploration (three visual directions) |
+| `tools/report/` | Scripts that produced the competition report (not needed to run the app) |
 
 ## Team — Arge-T ZeroCode
 

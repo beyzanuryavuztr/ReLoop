@@ -1,4 +1,9 @@
 """ReLoop — Rapor görselleri (şema + demo grafiği). Çıktı: figures/*.png"""
+import os as _os, sys as _sys
+# Proje kökünü (reloop.py, seed.py) içe aktarma yoluna ekle ve oradan çalış
+_ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "..", ".."))
+_sys.path.insert(0, _ROOT); _os.chdir(_ROOT)
+
 import os
 import matplotlib
 matplotlib.use("Agg")

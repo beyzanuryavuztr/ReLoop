@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """ReLoop raporu birleştirme: base (benim §1/§5-§8/§13/§15 + görseller) üzerine
 Revize §2/§3/§4/§9/§10/§11/§12/§14 yerleştir; numara uyumla; kaynakça [1]-[26]."""
+import os as _os, sys as _sys
+# Proje kökünü (reloop.py, seed.py) içe aktarma yoluna ekle ve oradan çalış
+_ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), "..", ".."))
+_sys.path.insert(0, _ROOT); _os.chdir(_ROOT)
+
 import re, copy, io
 import docx
 from docx import Document
