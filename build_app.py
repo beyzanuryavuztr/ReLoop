@@ -97,6 +97,21 @@ def veri():
     }
 
 
+def _fontlar():
+    """assets/fonts/*.woff2 → @font-face (base64 gömülü). CDN yok: çevrimdışı ve
+    HTML'e çift tıklayınca (file://) da aynı tipografi."""
+    import base64
+    meta = json.loads(_oku("assets/fonts/fonts.json"))
+    css = []
+    for f in meta:
+        with open("assets/fonts/" + f["file"], "rb") as fh:
+            b64 = base64.b64encode(fh.read()).decode("ascii")
+        css.append("@font-face{font-family:'%s';font-style:normal;font-weight:%s;font-display:swap;"
+                   "src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s}"
+                   % (f["family"], f["weight"], b64, f["range"]))
+    return "\n".join(css)
+
+
 def _oku(yol):
     with open(yol, encoding="utf-8") as f:
         return f.read()
@@ -110,6 +125,7 @@ def main():
                     ("__RELOOP_DATA__", "ui/app.js")):
         if yer not in (js if ad == "ui/app.js" else shell):
             raise SystemExit(f"{ad} içinde {yer} yer tutucusu yok!")
+    css = css.replace("/*__RELOOP_FONTS__*/", _fontlar())
     data_json = json.dumps(veri(), ensure_ascii=False, separators=(",", ":"))
     js = js.replace("__RELOOP_DATA__", data_json)
     html = shell.replace("/*__RELOOP_CSS__*/", css).replace("/*__RELOOP_JS__*/", js)

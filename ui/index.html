@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReLoop — Döngüsel Kaynak Platformu</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><circle cx='24' cy='24' r='22' fill='%230e2a20' stroke='%233ee6a0' stroke-width='2'/><path d='M24 11a13 13 0 1 1-11.3 6.6' fill='none' stroke='%233ee6a0' stroke-width='3' stroke-linecap='round'/><path d='M24 6l5 5-5 5' fill='none' stroke='%233ee6a0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><circle cx='24' cy='24' r='4.5' fill='%233ee6a0'/></svg>">
-<meta name="description" content="ReLoop — döngüsel tekstil için B2B eşleştirme, Dijital Malzeme Pasaportu ve kamu-entegre raporlama platformu.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#0e2a20">
+<title>ReLoop — Digital Material Passports for Textile Waste</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='1.5' y='1.5' width='29' height='29' rx='8' fill='%230A0B0D' stroke='%23EDEEF0' stroke-width='2'/><path d='M8 11h16M8 16h16M8 21h9' stroke='%23EDEEF0' stroke-width='2.2' stroke-linecap='round'/><circle cx='22.5' cy='21' r='2.8' fill='%23F5A524'/></svg>">
+<meta name="description" content="ReLoop — B2B matching, Digital Material Passports and public-sector reporting for pre-consumer textile waste.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0A0B0D">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
-<meta property="og:title" content="ReLoop — Döngüsel Kaynak Platformu">
-<meta property="og:description" content="Pre-consumer tekstil firesini ekonomiye kazandıran kamu-entegre B2B eşleştirme platformu.">
+<meta property="og:title" content="ReLoop — Digital Material Passports for Textile Waste">
+<meta property="og:description" content="Every offcut, a passport. Every passport, a buyer.">
 <meta property="og:type" content="website">
 <style>
 /*__RELOOP_CSS__*/
@@ -20,47 +20,53 @@
 </head>
 <body>
 
+<svg class="threads" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M-20 640C260 540 420 780 720 620S1180 400 1460 490"/>
+  <path d="M-20 680C300 600 460 820 760 660S1200 450 1460 540"/>
+  <path d="M-20 720C340 660 500 860 800 710S1220 500 1460 590"/>
+</svg>
+
 <header class="topbar">
   <div class="wrap">
     <div class="logo">
-      <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="22" fill="#0e2a20" stroke="#3ee6a0" stroke-width="2"/>
-        <path d="M24 11a13 13 0 1 1-11.3 6.6" stroke="#3ee6a0" stroke-width="3" stroke-linecap="round"/>
-        <path d="M24 6l5 5-5 5" stroke="#3ee6a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="24" cy="24" r="4.5" fill="#3ee6a0"/>
+      <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" stroke="currentColor" stroke-width="2"/>
+        <path d="M8 11h16M8 16h16M8 21h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="22.5" cy="21" r="2.8" fill="var(--accent)"/>
       </svg>
-      <div>ReLoop
-        <small>Döngüsel kaynak platformu · tekstil pilot</small>
-      </div>
+      <div>ReLoop<small data-i18n="brand.tagline">Tekstil atığı için veri altyapısı</small></div>
     </div>
     <div class="topnav">
-      <div class="persona" role="group" aria-label="Görünüm seçimi: Firma veya Kamu">
-        <button data-persona-btn="firma" aria-pressed="true"><span data-si="factory"></span><span class="lbl">Firma</span></button>
-        <button data-persona-btn="kamu" aria-pressed="false"><span data-si="building"></span><span class="lbl">Kamu</span></button>
+      <div class="seg persona" role="group" aria-label="Görünüm" data-i18n-aria="persona.aria">
+        <button data-persona-btn="firma" aria-pressed="true"><span data-si="factory"></span><span class="lbl" data-i18n="persona.firm">Firma</span></button>
+        <button data-persona-btn="kamu" aria-pressed="false"><span data-si="building"></span><span class="lbl" data-i18n="persona.public">Kamu</span></button>
       </div>
-      <span class="env-pill" id="api-pill" title="Canlı FastAPI backend bağlantısı"><span class="dot"></span><span class="apitxt">Yerel mod</span></span>
-      <div class="acct">
-        <span class="ava">RL</span>
-        <span class="acct-t" id="acct-label">Firma görünümü<small>Bursa tekstil pilotu</small></span>
+      <span class="env-pill" id="api-pill" title="FastAPI backend"><span class="dot"></span><span class="apitxt" data-i18n="api.local">Yerel mod</span></span>
+      <div class="seg" role="group" aria-label="Dil / Language" id="lang-seg">
+        <button data-lang-btn="en" aria-pressed="false">EN</button>
+        <button data-lang-btn="tr" aria-pressed="true">TR</button>
       </div>
+      <button class="iconbtn" id="theme-btn" type="button" aria-label="Tema" data-i18n-aria="theme.toggle" title="Tema"></button>
+      <button class="btn-present" id="present-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-i18n="present.btn">Sunum</span></button>
+      <div class="acct"><span id="acct-label"></span></div>
     </div>
   </div>
 </header>
 
 <nav class="tabs">
   <div class="wrap" role="tablist">
-    <button class="tab" role="tab" data-tab="genel" data-persona="both" aria-selected="true">Genel Bakış</button>
-    <button class="tab" role="tab" data-tab="dmp" data-persona="firma" aria-selected="false">DMP Oluştur</button>
-    <button class="tab" role="tab" data-tab="pazar" data-persona="firma" aria-selected="false">Pazar &amp; Eşleştirme</button>
-    <button class="tab" role="tab" data-tab="fiyat" data-persona="firma" aria-selected="false">Fiyat &amp; Endeks</button>
-    <button class="tab" role="tab" data-tab="mense" data-persona="firma" aria-selected="false">Menşe &amp; Güven</button>
-    <button class="tab" role="tab" data-tab="goruntu" data-persona="firma" aria-selected="false">Görüntü Zekâsı</button>
-    <button class="tab" role="tab" data-tab="optim" data-persona="firma" aria-selected="false">Optimizasyon</button>
-    <button class="tab" role="tab" data-tab="mevzuat" data-persona="firma" aria-selected="false">Mevzuat &amp; Uygunluk</button>
-    <button class="tab" role="tab" data-tab="neden" data-persona="firma" aria-selected="false">Neden ReLoop?</button>
-    <button class="tab" role="tab" data-tab="dashboard" data-persona="kamu" aria-selected="false">Kamu Panosu</button>
-    <button class="tab" role="tab" data-tab="entegrasyon" data-persona="kamu" aria-selected="false">UÇBS / TABS</button>
-    <button class="tab" role="tab" data-tab="etki" data-persona="kamu" aria-selected="false">Etki &amp; Politika</button>
+    <button class="tab" role="tab" data-tab="genel" data-persona="both" aria-selected="true" data-i18n="tab.genel">Genel Bakış</button>
+    <button class="tab" role="tab" data-tab="dmp" data-persona="firma" aria-selected="false" data-i18n="tab.dmp">DMP Oluştur</button>
+    <button class="tab" role="tab" data-tab="pazar" data-persona="firma" aria-selected="false" data-i18n="tab.pazar">Pazar &amp; Eşleştirme</button>
+    <button class="tab" role="tab" data-tab="mense" data-persona="firma" aria-selected="false" data-i18n="tab.mense">Menşe &amp; Güven</button>
+    <button class="tab" role="tab" data-tab="fiyat" data-persona="firma" aria-selected="false" data-i18n="tab.fiyat">Fiyat &amp; Endeks</button>
+    <button class="tab" role="tab" data-tab="goruntu" data-persona="firma" aria-selected="false" data-i18n="tab.goruntu">Görüntü Zekâsı</button>
+    <button class="tab" role="tab" data-tab="optim" data-persona="firma" aria-selected="false" data-i18n="tab.optim">Optimizasyon</button>
+    <button class="tab" role="tab" data-tab="mevzuat" data-persona="firma" aria-selected="false" data-i18n="tab.mevzuat">Mevzuat &amp; Uygunluk</button>
+    <button class="tab" role="tab" data-tab="neden" data-persona="firma" aria-selected="false" data-i18n="tab.neden">Neden ReLoop?</button>
+    <button class="tab" role="tab" data-tab="dashboard" data-persona="kamu" aria-selected="false" data-i18n="tab.dashboard">Kamu Panosu</button>
+    <button class="tab" role="tab" data-tab="entegrasyon" data-persona="kamu" aria-selected="false" data-i18n="tab.entegrasyon">UÇBS / TABS</button>
+    <button class="tab" role="tab" data-tab="etki" data-persona="kamu" aria-selected="false" data-i18n="tab.etki">Etki &amp; Politika</button>
   </div>
 </nav>
 <div class="wastebar"><div class="wrap" id="wastebar"></div></div>
@@ -70,75 +76,71 @@
   <!-- ============ GENEL BAKIŞ ============ -->
   <section class="panel active" id="tab-genel">
     <div class="hero">
-      <h2 id="hero-h">Fire ve atığı ekonomiye kazandıran, kamu-entegre B2B döngüsellik platformu</h2>
-      <p class="lead" id="hero-lead">Her parti bir <b>Dijital Malzeme Pasaportu</b> ile tanımlanır,
-      <b>açıklanabilir eşleştirme motoruyla</b> alıcıyla buluşur; anonim veri <b>UÇBS/TABS</b>'a akar.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="hero-tags">
-        <span class="tag ok">Bursa tekstil pilotu</span>
-        <span class="tag info">güven · escrow · fiyat keşfi</span>
-        <span class="tag warn">AB-DPP / ESPR uyumlu</span>
+      <div>
+        <div class="eyebrow" data-i18n="hero.eyebrow">Tekstil atığı için veri altyapısı</div>
+        <h1 id="hero-h" data-i18n-html="hero.title">Her fireye bir pasaport.<br><em>Her pasaporta bir alıcı.</em></h1>
+        <p class="lead" id="hero-lead" data-i18n-html="hero.lead">ReLoop, üretim öncesi tekstil firesine doğrulanabilir bir <b>Dijital Malzeme Pasaportu</b> verir, <b>açıklanabilir bir motorla</b> doğru geri dönüşümcüyle eşleştirir ve sonucu anonim olarak <b>UÇBS/TABS</b>'a bildirir.</p>
+        <div class="tags" id="hero-tags">
+          <span class="tag accent" data-i18n="hero.tag1">Bursa tekstil pilotu</span>
+          <span class="tag" data-i18n="hero.tag2">Kör teklif · escrow · fiyat keşfi</span>
+          <span class="tag" data-i18n="hero.tag3">AB DPP / ESPR uyumlu</span>
+        </div>
       </div>
+      <div class="hero-side"><span class="badge-demo" data-i18n="badge.demo">Demo verisi</span></div>
     </div>
 
-    <div class="kpis" id="genel-kpis"></div>
+    <div class="impact" id="genel-kpis"></div>
+    <div class="substats" id="genel-sub"></div>
 
     <div class="card pad">
-      <h3>Uçtan uca akış</h3>
-      <p class="muted small" style="margin:4px 0 12px">Fire ilanından kamu verisine altı adım.</p>
+      <div class="card-t"><span data-i18n="flow.title">Uçtan uca akış</span><span class="muted small" style="font-weight:500" data-i18n="flow.sub">Fire ilanından kamu verisine altı adım</span></div>
       <div class="flow">
-        <div class="step"><div class="si" data-si="camera"></div><div class="n">01</div><div class="t">Fire → DMP</div><div class="d">fotoğraf + beyan</div></div>
-        <div class="step"><div class="si" data-si="target"></div><div class="n">02</div><div class="t">Eşleştirme</div><div class="d">filtre + kademeli skor</div></div>
-        <div class="step"><div class="si" data-si="lock"></div><div class="n">03</div><div class="t">Kör teklif</div><div class="d">kimlik gizli</div></div>
-        <div class="step"><div class="si" data-si="shield"></div><div class="n">04</div><div class="t">Kabul + escrow</div><div class="d">güvenli ödeme</div></div>
-        <div class="step"><div class="si" data-si="truck"></div><div class="n">05</div><div class="t">Teslim + puan</div><div class="d">itibar güncellenir</div></div>
-        <div class="step"><div class="si" data-si="database"></div><div class="n">06</div><div class="t">Kamu verisi</div><div class="d">UÇBS / TABS</div></div>
+        <div class="step"><div class="si" data-si="camera"></div><div class="n">01</div><div class="t" data-i18n="flow.s1t">Fire → DMP</div><div class="d" data-i18n="flow.s1d">fotoğraf + beyan</div></div>
+        <div class="step"><div class="si" data-si="target"></div><div class="n">02</div><div class="t" data-i18n="flow.s2t">Eşleştirme</div><div class="d" data-i18n="flow.s2d">filtre + kademeli skor</div></div>
+        <div class="step"><div class="si" data-si="lock"></div><div class="n">03</div><div class="t" data-i18n="flow.s3t">Kör teklif</div><div class="d" data-i18n="flow.s3d">kimlikler gizli</div></div>
+        <div class="step"><div class="si" data-si="shield"></div><div class="n">04</div><div class="t" data-i18n="flow.s4t">Kabul + escrow</div><div class="d" data-i18n="flow.s4d">güvenli ödeme</div></div>
+        <div class="step"><div class="si" data-si="truck"></div><div class="n">05</div><div class="t" data-i18n="flow.s5t">Teslim + puan</div><div class="d" data-i18n="flow.s5d">itibar güncellenir</div></div>
+        <div class="step"><div class="si" data-si="database"></div><div class="n">06</div><div class="t" data-i18n="flow.s6t">Kamu verisi</div><div class="d" data-i18n="flow.s6d">UÇBS / TABS</div></div>
       </div>
     </div>
 
-    <div class="grid2" style="margin-top:16px">
+    <div class="grid2" style="margin-top:20px">
       <div class="card pad">
-        <h3>Eşleştirme skoru <span class="tag">açıklanabilir</span></h3>
-        <p class="small muted" style="margin:6px 0 10px">Sert filtreyi geçen her aday için altı bileşen kademelidir — hiçbiri ölü sabit değildir.</p>
+        <div class="card-t"><span data-i18n="formula.title">Eşleştirme skoru</span><span class="tag accent" data-i18n="formula.tag">açıklanabilir</span></div>
+        <p class="small muted" style="margin:0 0 14px" data-i18n="formula.sub">Sert filtreyi geçen her aday için altı bileşen kademelidir — hiçbiri ölü sabit değildir. Örnek: rapordaki Uşak partisi.</p>
         <div id="formul-brk"></div>
-        <p class="small muted" style="margin-top:12px">Ağırlıklar alan-türevli başlangıç değerleridir; veri biriktikçe learning-to-rank ile öğrenilir.</p>
+        <p class="small muted" style="margin:16px 0 0" data-i18n="formula.note">Ağırlıklar alan bilgisinden türetilmiş başlangıç değerleridir; veri biriktikçe learning-to-rank ile öğrenilecektir.</p>
       </div>
       <div class="card pad">
-        <h3>Neden ayırt edici?</h3>
-        <p class="small" style="margin:6px 0 10px">Bileşenler kademeli olduğu için skorlar tek noktada kümelenmez; ekosistemi gerçekten sıralar.</p>
+        <div class="card-t"><span data-i18n="dist.title">Neden ayırt edici?</span><span class="badge-demo" data-i18n="badge.demo">Demo verisi</span></div>
+        <p class="small muted" style="margin:0 0 6px" data-i18n="dist.sub">Bileşenler kademeli olduğu için skorlar tek noktada kümelenmez; ekosistem gerçekten sıralanır.</p>
         <div id="genel-dist"></div>
-        <div class="notebar" style="margin-top:12px">
-          <b>Metodoloji.</b> Çevresel göstergeler kaynak katsayılı varsayımlardır
-          (CO₂ ~1,6&nbsp;kg/kg konservatif [ecoinvent üst ~2,9], su ~2.100&nbsp;L/kg; lif düzeyi).
-          Fotoğraftan lif tahmini kavram-kanıtıdır; kusur/kalite sınıflandırma <b>yol haritasındadır</b>.
-        </div>
+        <div class="notebar" style="margin-top:16px" data-i18n-html="dist.method"><b>Metodoloji.</b> Çevresel göstergeler kaynaklı katsayılara dayanan varsayımlardır (CO₂ ~1,6&nbsp;kg/kg konservatif [ecoinvent üst ~2,9], su ~2.100&nbsp;L/kg; lif düzeyi). Fotoğraftan lif tahmini kavram kanıtıdır; kusur/kalite sınıflandırması <b>yol haritasındadır</b>.</div>
       </div>
     </div>
   </section>
 
   <!-- ============ PAZAR & EŞLEŞTİRME ============ -->
   <section class="panel" id="tab-pazar">
-    <div class="card pad" style="margin-bottom:16px">
-      <div class="row talep-row" style="gap:16px;align-items:flex-end">
-        <div class="talep-sel" style="flex:1;min-width:240px">
-          <label class="fld" for="talep-sec">Alıcı talebi seç (geri dönüşümcü)</label>
+    <div class="card pad" style="margin-bottom:20px">
+      <div class="row talep-row" style="gap:20px;align-items:flex-end">
+        <div class="talep-sel" style="flex:1;min-width:260px">
+          <label class="fld" for="talep-sec" data-i18n="pazar.pick">Alıcı talebi (geri dönüşümcü)</label>
           <select id="talep-sec"></select>
         </div>
         <div id="talep-ozet" class="row small muted" style="flex:2;gap:8px"></div>
+        <span class="badge-demo" data-i18n="badge.demo">Demo verisi</span>
       </div>
     </div>
 
     <div class="grid2">
       <div class="card pad">
-        <div class="row" style="justify-content:space-between">
-          <h3>Sıralı eşleşmeler</h3>
-          <span class="tag" id="aday-sayi">—</span>
-        </div>
-        <p class="small muted" style="margin:4px 0 10px">Aşama 1 filtresini geçen adaylar, Aşama 2 skoruna göre sıralı. Detay için tıkla.</p>
+        <div class="card-t"><span data-i18n="pazar.ranked">Sıralı eşleşmeler</span><span class="tag" id="aday-sayi">—</span></div>
+        <p class="small muted" style="margin:0 0 12px" data-i18n="pazar.rankedSub">Aşama 1 filtresini geçen adaylar, Aşama 2 skoruna göre sıralı. Detay için seç.</p>
         <div class="mlist" id="mlist"></div>
       </div>
-
       <div class="card pad" id="detay">
-        <div class="empty"><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 5.3-5.3 2.2 2.2-5.3z"/></svg></span>Soldan bir eşleşme seç — açıklanabilir skor kırılımı, menzil haritası ve kör teklif/escrow işlem akışı burada görünür.</div>
+        <div class="empty"><span class="ic" data-si-big="target"></span><span data-i18n="pazar.empty">Soldan bir eşleşme seç — açıklanabilir skor kırılımı, menzil haritası ve kör teklif/escrow akışı burada görünür.</span></div>
       </div>
     </div>
   </section>
@@ -147,89 +149,88 @@
   <section class="panel" id="tab-dmp">
     <div class="grid2">
       <div class="card pad">
-        <h3 id="dmp-form-h">Yeni fire partisi — Dijital Malzeme Pasaportu</h3>
-        <p class="small muted" style="margin:5px 0 12px">Alanları değiştir; sistem <b>anında</b> tutarsızlık kontrolü yapar ve en iyi eşleşmeyi canlı bulur.</p>
+        <div class="card-t"><span id="dmp-form-h" data-i18n="dmp.title">Yeni fire partisi</span></div>
+        <p class="small muted" style="margin:0 0 18px" data-i18n-html="dmp.sub">Alanları değiştir; sistem <b>anında</b> tutarsızlık kontrolü yapar ve pazardaki en iyi eşleşmeyi canlı bulur.</p>
         <div id="dmp-banner"></div>
-        <div class="row" style="gap:12px 14px">
-          <div style="flex:1;min-width:120px"><label class="fld">Şehir</label><select id="d-sehir"></select></div>
-          <div style="flex:1;min-width:120px"><label class="fld" id="d-lbl-tur">Kumaş</label><select id="d-kumas"></select></div>
-          <div style="flex:1;min-width:100px"><label class="fld">Kalite</label><select id="d-kalite"></select></div>
+        <div class="row" style="gap:14px">
+          <div style="flex:1;min-width:120px"><label class="fld" for="d-sehir" data-i18n="dmp.city">Şehir</label><select id="d-sehir"></select></div>
+          <div style="flex:1;min-width:120px"><label class="fld" for="d-kumas" id="d-lbl-tur" data-i18n="dmp.fabric">Kumaş</label><select id="d-kumas"></select></div>
+          <div style="flex:1;min-width:100px"><label class="fld" for="d-kalite" data-i18n="dmp.grade">Kalite</label><select id="d-kalite"></select></div>
         </div>
-        <div class="row" style="gap:12px 14px;margin-top:10px">
-          <div style="flex:1;min-width:90px"><label class="fld" id="d-lbl-1">Pamuk %</label><input type="number" id="d-pamuk" min="0" max="100" value="100"></div>
-          <div style="flex:1;min-width:90px"><label class="fld" id="d-lbl-2">Polyester %</label><input type="number" id="d-poly" min="0" max="100" value="0"></div>
-          <div style="flex:1;min-width:90px"><label class="fld" id="d-lbl-3">Elastan %</label><input type="number" id="d-elas" min="0" max="100" value="0"></div>
+        <div class="row" style="gap:14px;margin-top:14px">
+          <div style="flex:1;min-width:90px"><label class="fld" for="d-pamuk" id="d-lbl-1" data-i18n="dmp.cotton">Pamuk %</label><input type="number" id="d-pamuk" min="0" max="100" value="100"></div>
+          <div style="flex:1;min-width:90px"><label class="fld" for="d-poly" id="d-lbl-2" data-i18n="dmp.poly">Polyester %</label><input type="number" id="d-poly" min="0" max="100" value="0"></div>
+          <div style="flex:1;min-width:90px"><label class="fld" for="d-elas" id="d-lbl-3" data-i18n="dmp.elastane">Elastan %</label><input type="number" id="d-elas" min="0" max="100" value="0"></div>
         </div>
-        <div class="row" style="gap:12px 14px;margin-top:10px">
-          <div style="flex:1;min-width:90px"><label class="fld" id="d-lbl-gramaj">Gramaj g/m²</label><input type="number" id="d-gramaj" min="40" max="700" value="180"></div>
-          <div style="flex:1;min-width:90px"><label class="fld">Miktar kg</label><input type="number" id="d-miktar" min="0" value="800"></div>
-          <div style="flex:1;min-width:90px"><label class="fld">Taban fiyat TL/kg</label><input type="number" id="d-fiyat" min="0" value="18"></div>
+        <div class="row" style="gap:14px;margin-top:14px">
+          <div style="flex:1;min-width:90px"><label class="fld" for="d-gramaj" id="d-lbl-gramaj" data-i18n="dmp.gsm">Gramaj g/m²</label><input type="number" id="d-gramaj" min="40" max="700" value="180"></div>
+          <div style="flex:1;min-width:90px"><label class="fld" for="d-miktar" data-i18n="dmp.qty">Miktar kg</label><input type="number" id="d-miktar" min="0" value="800"></div>
+          <div style="flex:1;min-width:90px"><label class="fld" for="d-fiyat" data-i18n="dmp.floor">Taban fiyat TL/kg</label><input type="number" id="d-fiyat" min="0" value="18"></div>
         </div>
-        <div class="row" style="gap:14px;margin-top:12px;align-items:center">
-          <label class="row small" style="gap:7px;cursor:pointer"><input type="checkbox" id="d-dogr" style="width:auto"> NIR/lab doğrulanmış</label>
-          <div style="flex:1;min-width:120px"><label class="fld" style="margin:0">Fabrika itibarı: <b id="d-itibar-v">0.90</b></label>
+        <div class="row" style="gap:18px;margin-top:16px;align-items:center">
+          <label class="row small" style="gap:8px;cursor:pointer"><input type="checkbox" id="d-dogr"> <span data-i18n="dmp.verified">NIR/lab doğrulanmış</span></label>
+          <div style="flex:1;min-width:160px"><label class="fld" for="d-itibar" style="margin-bottom:4px"><span data-i18n="dmp.rep">Fabrika itibarı</span>: <b id="d-itibar-v" style="color:var(--ink)">0.90</b></label>
             <input type="range" id="d-itibar" min="0.5" max="0.99" step="0.01" value="0.90" style="width:100%"></div>
         </div>
-        <div class="row" style="gap:12px;margin-top:14px;align-items:flex-end">
-          <div style="flex:1;min-width:150px"><label class="fld">Firma adı (opsiyonel)</label>
-            <input type="text" id="d-firma" placeholder="ör. Kendi tekstil firmam" maxlength="40"></div>
-          <button class="btn" id="d-ekle">Pazara ekle →</button>
+        <div class="row" style="gap:12px;margin-top:18px;align-items:flex-end">
+          <div style="flex:1;min-width:160px"><label class="fld" for="d-firma" data-i18n="dmp.company">Firma adı (opsiyonel)</label>
+            <input type="text" id="d-firma" placeholder="ör. Kendi tekstil firmam" data-i18n-ph="dmp.companyPh" maxlength="40"></div>
+          <button class="btn" id="d-ekle" data-i18n="dmp.add">Pazara ekle →</button>
         </div>
       </div>
 
-      <div class="card pad">
-        <h3>Canlı önizleme</h3>
-        <div id="dmp-passport" style="margin-top:10px"></div>
-        <div class="warns" id="dmp-warns"></div>
-        <hr class="sep">
-        <h3 style="font-size:15px">Pazarda en iyi eşleşme</h3>
-        <div id="dmp-best" style="margin-top:8px"></div>
+      <div class="stack">
+        <div>
+          <div class="card-t" style="margin-bottom:12px"><span data-i18n="dmp.preview">Canlı pasaport</span><span class="small muted" style="font-weight:500" data-i18n="dmp.previewSub">her değişiklikte yeniden imzalanır</span></div>
+          <div id="dmp-passport"></div>
+          <div class="warns" id="dmp-warns"></div>
+        </div>
+        <div class="card pad">
+          <div class="card-t"><span data-i18n="dmp.best">Pazardaki en iyi eşleşme</span><span class="badge-demo" data-i18n="badge.demo">Demo verisi</span></div>
+          <div id="dmp-best"></div>
+        </div>
       </div>
     </div>
 
-    <div class="card pad" id="dmp-kayitlar-card" style="margin-top:16px;display:none">
+    <div class="card pad" id="dmp-kayitlar-card" style="margin-top:20px;display:none">
       <div class="row" style="justify-content:space-between;align-items:center">
-        <h3 style="font-size:15px">Eklediğin partiler <span class="small muted">— pazara katılır · tarayıcında saklanır (localStorage)</span></h3>
-        <button class="btn ghost small" id="dmp-temizle">Tümünü sil</button>
+        <div class="card-t" style="margin:0"><span data-i18n="dmp.mine">Eklediğin partiler</span><span class="small muted" style="font-weight:500" data-i18n="dmp.mineSub">pazara katılır · bu tarayıcıda saklanır</span></div>
+        <button class="btn ghost small" id="dmp-temizle" data-i18n="dmp.clear">Tümünü sil</button>
       </div>
-      <div id="dmp-kayitlar" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+      <div id="dmp-kayitlar" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"></div>
     </div>
   </section>
 
-  <!-- ============ KAMU DASHBOARD ============ -->
+  <!-- ============ KAMU PANOSU ============ -->
   <section class="panel" id="tab-dashboard">
-    <div class="card pad" style="margin-bottom:16px">
-      <div class="row" style="justify-content:space-between">
-        <div>
-          <h3>Kamu &amp; OSB Panosu</h3>
-          <p class="small muted" style="margin:3px 0 0">Anonim / agrega — Bakanlık ve OSB görünümü. Firma/fiyat verisi paylaşılmaz.</p>
-        </div>
-        <span class="tag info">anlık hesap</span>
+    <div class="hero" style="padding-top:8px">
+      <div>
+        <div class="eyebrow" data-i18n="dash.eyebrow">Kamu &amp; OSB görünümü</div>
+        <h2 style="font-size:clamp(2rem,3.4vw,3rem);max-width:none" data-i18n="dash.title">Ulusal döngüsellik panosu</h2>
+        <p class="lead" data-i18n="dash.sub">Anonim ve agrega — Bakanlık ve OSB'ler için. Firma kimliği ve fiyat verisi asla paylaşılmaz.</p>
       </div>
+      <div class="hero-side"><span class="badge-demo" data-i18n="badge.demo">Demo verisi</span><span class="tag info" data-i18n="dash.live">anlık hesap</span></div>
     </div>
-    <div class="dgrid" id="dash-cards"></div>
+    <div class="dgrid" id="dash-cards" style="margin-top:24px"></div>
 
-    <div id="dash-eq" style="margin-top:16px"></div>
+    <div id="dash-eq" style="margin-top:20px"></div>
 
-    <div class="card pad" style="margin-top:16px">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <h3>Ulusal görünüm — pilot bölgeler</h3>
-        <span class="tag info">Pilot: Bursa + Ege</span>
-      </div>
-      <p class="small muted" style="margin:4px 0 10px">Her nokta bir fire partisi; renk şehri gösterir. Pilot Bursa ağırlıklı, Ege (Uşak-Denizli) kümesiyle genişler.</p>
+    <div class="card pad" style="margin-top:20px">
+      <div class="card-t"><span data-i18n="dash.map">Ulusal görünüm — pilot bölgeler</span><span class="tag accent" data-i18n="dash.pilot">Pilot: Bursa + Ege</span></div>
+      <p class="small muted" style="margin:0 0 12px" data-i18n="dash.mapSub">Her nokta bir fire partisi; renk şehri gösterir. Pilot Bursa ağırlıklı; Ege (Uşak–Denizli) kümesiyle genişler.</p>
       <div class="mapbox" id="dash-map"></div>
-      <div class="legend" id="dash-map-legend" style="margin-top:10px"></div>
+      <div class="legend" id="dash-map-legend"></div>
     </div>
 
-    <div class="grid2" style="margin-top:16px">
+    <div class="grid2" style="margin-top:20px">
       <div class="card pad">
-        <h3>Eşleşme skoru dağılımı</h3>
-        <p class="small muted" style="margin:4px 0 6px">Eşleşen partilerin en iyi skorları — yayılım, motorun ayırt ettiğini gösterir.</p>
+        <div class="card-t"><span data-i18n="dash.dist">Eşleşme skoru dağılımı</span></div>
+        <p class="small muted" style="margin:0 0 6px" data-i18n="dash.distSub">Eşleşen partilerin en iyi skorları — yayılım, motorun ayırt ettiğini gösterir.</p>
         <div id="dash-dist"></div>
       </div>
       <div class="card pad">
-        <h3>Şehir bazında yönlendirilen malzeme</h3>
-        <p class="small muted" style="margin:4px 0 10px">Pilot bölgeleri (Bursa ağırlıklı).</p>
+        <div class="card-t"><span data-i18n="dash.city">Şehir bazında yönlendirilen malzeme</span></div>
+        <p class="small muted" style="margin:0 0 12px" data-i18n="dash.citySub">Pilot bölgeler (Bursa ağırlıklı).</p>
         <div class="citybar" id="dash-city"></div>
       </div>
     </div>
@@ -237,99 +238,100 @@
 
   <!-- ============ UÇBS / TABS ============ -->
   <section class="panel" id="tab-entegrasyon">
-    <div class="card pad" style="margin-bottom:16px">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px">
-        <div>
-          <h3>Kamu entegrasyonu — UÇBS / TABS</h3>
-          <p class="small muted" style="margin:5px 0 0;max-width:74ch">Ulusal Çevre Bilgi Sistemi (UÇBS): atık beyanı (TABS), taşıma (MoTAT), kütle dengesi (KDS) tek çatıda. UÇBS <b>ne üretildiğini</b> görür; ReLoop <b>ne geri kazanıldığını</b> ekler — doğrulanmış tonaj, menşe kanıtı, anonim/agrega bildirim.</p>
-        </div>
-        <span class="tag info" id="ent-cat-tag">04 02 22</span>
+    <div class="hero" style="padding-top:8px">
+      <div>
+        <div class="eyebrow" data-i18n="ent.eyebrow">Kamu entegrasyonu</div>
+        <h2 style="font-size:clamp(2rem,3.4vw,3rem);max-width:none" data-i18n="ent.title">UÇBS / TABS bildirimi</h2>
+        <p class="lead" data-i18n-html="ent.sub">Ulusal Çevre Bilgi Sistemi (UÇBS) atık beyanını (TABS), taşımayı (MoTAT) ve kütle dengesini (KDS) tek çatıda toplar. UÇBS <b>ne üretildiğini</b> görür; ReLoop <b>ne geri kazanıldığını</b> ekler.</p>
       </div>
-      <hr class="sep">
-      <div class="small" style="font-weight:700;color:var(--orta);margin-bottom:7px">ReLoop'un UÇBS'ye kazandırdığı ek veri</div>
-      <div class="row" style="gap:7px">
-        <span class="tag">atık kodu + miktar</span><span class="tag">menşe → hedef bölge</span>
-        <span class="tag">taşıma mesafesi</span><span class="tag">geri kazanım rotası</span>
-        <span class="tag">CO₂ / su tasarrufu</span><span class="tag">doğrulama durumu</span>
-        <span class="tag">menşe zinciri hash (kanıt)</span><span class="tag">kayıt-içi ticaret değeri</span>
+      <div class="hero-side"><span class="badge-planned" data-i18n="badge.plannedInt">Canlı iletim planlanıyor</span><span class="tag info mono" id="ent-cat-tag">04 02 22</span></div>
+    </div>
+    <div class="card pad" style="margin:24px 0 20px">
+      <div class="eyebrow" style="margin-bottom:10px" data-i18n="ent.extra">ReLoop'un UÇBS'ye kazandırdığı ek veri</div>
+      <div class="row" style="gap:8px">
+        <span class="tag" data-i18n="ent.x1">atık kodu + miktar</span><span class="tag" data-i18n="ent.x2">menşe → hedef bölge</span>
+        <span class="tag" data-i18n="ent.x3">taşıma mesafesi</span><span class="tag" data-i18n="ent.x4">geri kazanım rotası</span>
+        <span class="tag" data-i18n="ent.x5">CO₂ / su tasarrufu</span><span class="tag" data-i18n="ent.x6">doğrulama durumu</span>
+        <span class="tag" data-i18n="ent.x7">menşe zinciri hash'i (kanıt)</span><span class="tag" data-i18n="ent.x8">kayıtlı ticaret değeri</span>
       </div>
     </div>
     <div class="grid2">
       <div class="card pad">
-        <div class="row" style="justify-content:space-between;align-items:center">
-          <h3 style="font-size:15px">Örnek UÇBS/TABS bildirim yükü</h3>
-          <button class="btn ghost small" id="ent-yenile">↻ eşleşme değiştir</button>
-        </div>
-        <p class="small muted" style="margin:5px 0 10px" id="ent-alt"></p>
+        <div class="card-t"><span data-i18n="ent.payload">Örnek UÇBS/TABS bildirim yükü</span><button class="btn ghost small" id="ent-yenile" data-i18n="ent.next">↻ başka eşleşme</button></div>
+        <p class="small muted mono" style="margin:0 0 12px" id="ent-alt"></p>
         <pre class="json" id="ent-json"></pre>
       </div>
       <div class="card pad">
-        <h3 style="font-size:15px">Yük doğrulama &amp; iletim</h3>
-        <p class="small muted" style="margin:5px 0 12px">Yük <b>yerel şemaya</b> göre gerçekten doğrulanır: zorunlu alanlar, tipler, atık kodu biçimi, KVKK (kimlik/fiyat sızıntısı). Gerçek ortamda kimlik doğrulamalı <b>REST/OGC API</b> ile iletilir.</p>
-        <button class="btn" id="ent-gonder">Yükü doğrula →</button>
-        <div id="ent-log" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"></div>
+        <div class="card-t"><span data-i18n="ent.validate">Yük doğrulama &amp; iletim</span></div>
+        <p class="small muted" style="margin:0 0 16px" data-i18n-html="ent.validateSub">Yük <b>yerel şemaya</b> göre gerçekten doğrulanır: zorunlu alanlar, tipler, atık kodu biçimi ve KVKK (kimlik/fiyat sızıntısı). Canlı ortamda kimlik doğrulamalı <b>REST/OGC API</b> ile iletilecektir.</p>
+        <button class="btn" id="ent-gonder" data-i18n="ent.run">Yükü doğrula →</button>
+        <div id="ent-log" style="margin-top:16px;display:flex;flex-direction:column;gap:9px"></div>
         <hr class="sep">
-        <h3 style="font-size:14px">Standartlar &amp; uyum</h3>
-        <ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.8">
-          <li>Atık kodu <b id="ent-ewc-li">04 02 22</b> ile EWC / Atık Yönetimi Yönetmeliği sınıflandırması</li>
-          <li>Açık veri modeli — REST / JSON, OGC uyumlu coğrafi alanlar</li>
-          <li>KVKK: yalnız anonim/agrega; firma kimliği ve fiyat gizli</li>
-          <li>Yapay zekâ yurt içinde / uç noktada (edge)</li>
+        <div class="eyebrow" style="margin-bottom:8px" data-i18n="ent.std">Standartlar &amp; uyum</div>
+        <ul class="small muted" style="margin:0;padding-left:18px;line-height:1.9">
+          <li data-i18n-html="ent.std1">Atık kodu <b id="ent-ewc-li">04 02 22</b> ile EWC / Atık Yönetimi Yönetmeliği sınıflandırması</li>
+          <li data-i18n="ent.std2">Açık veri modeli — REST / JSON, OGC uyumlu coğrafi alanlar</li>
+          <li data-i18n="ent.std3">KVKK: yalnız anonim/agrega; firma kimliği ve fiyat gizli</li>
+          <li data-i18n="ent.std4">Yapay zekâ yurt içinde / uç cihazda (edge)</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- ============ NEDEN RELOOP? (anti-aracı değer) ============ -->
+  <!-- ============ NEDEN RELOOP? ============ -->
   <section class="panel" id="tab-neden">
-    <div class="hero" style="margin-bottom:16px">
-      <h2>Neden ReLoop? Aracıya değil, güvenilir raya.</h2>
-      <p class="lead">Aracı komisyon alır, riski size bırakır. Doğrudan anlaşmada ise güvence yoktur. ReLoop taraf bulmaktan fazlasını yapar — <b>atlanamayan</b> değer üretir.</p>
+    <div class="hero" style="padding-top:8px">
+      <div>
+        <div class="eyebrow" data-i18n="why.eyebrow">Değer önerisi</div>
+        <h2 style="font-size:clamp(2rem,3.6vw,3.2rem)" data-i18n-html="why.title">Aracıya değil,<br><em>güvenilir bir ticaret rayına.</em></h2>
+        <p class="lead" data-i18n-html="why.lead">Aracı komisyon alır, riski size bırakır. Doğrudan anlaşmada ise güvence yoktur. ReLoop taraf bulmaktan fazlasını yapar: <b>atlanamayan</b> değer üretir.</p>
+      </div>
     </div>
-    <div class="why-grid">
-      <div class="why"><div class="wic" data-si="lock"></div><h4>Kör eşleştirme</h4>
-        <p>Kimlikler anlaşana kadar gizli. Karşı tarafı bilmeden doğrudan anlaşamazsınız; fiyatı skor belirler, tanıdıklık değil.</p></div>
-      <div class="why"><div class="wic" data-si="shield"></div><h4>Escrow güvencesi</h4>
-        <p>Ödeme, teslim doğrulanana dek emanette. Tutarsız teslimde otomatik askı — doğrudan kapora riskini sıfırlar.</p></div>
-      <div class="why"><div class="wic" data-si="database"></div><h4>Değişmez menşe + belge</h4>
-        <p>SHA-256 menşe zinciri, QR/NFC pasaport, GRS ruhunda belge, AB-DPP. Elle üretilemez; ihracat ve denetimde kanıt.</p></div>
-      <div class="why"><div class="wic" data-si="building"></div><h4>UÇBS otomatik uyum</h4>
-        <p>Atık beyanı / TABS bildirimi platformdan otomatik. Doğrudan giderseniz bu yükü kendiniz taşırsınız.</p></div>
-      <div class="why"><div class="wic" data-si="star"></div><h4>Taşınabilir itibar</h4>
-        <p>Her başarılı teslim itibar biriktirir; yalnız platformda geçerli. Ağ büyüdükçe avantajınız artar.</p></div>
-      <div class="why"><div class="wic" data-si="leaf"></div><h4>Karbon &amp; fiyat şeffaflığı</h4>
-        <p>İşlem başına karbon sertifikası + canlı fiyat endeksi. Adil fiyatı görür, karbon değerini belgelersiniz.</p></div>
+    <div class="why-grid" style="margin-top:28px">
+      <div class="why"><div class="wic" data-si="lock"></div><h4 data-i18n="why.c1t">Kör eşleştirme</h4>
+        <p data-i18n="why.c1d">Kimlikler anlaşmaya kadar gizli. Karşı tarafı bilmeden platform dışında anlaşamazsınız; fiyatı skor belirler, tanıdıklık değil.</p></div>
+      <div class="why"><div class="wic" data-si="shield"></div><h4 data-i18n="why.c2t">Escrow güvencesi</h4>
+        <p data-i18n="why.c2d">Ödeme, teslim doğrulanana dek emanette. Tutarsız teslimde otomatik askı — kapora riskini ortadan kaldırır.</p></div>
+      <div class="why"><div class="wic" data-si="database"></div><h4 data-i18n="why.c3t">Değişmez menşe + belge</h4>
+        <p data-i18n="why.c3d">SHA-256 menşe zinciri, QR/NFC pasaport, GRS ruhunda belge ve AB-DPP. Elle üretilemez; ihracatta ve denetimde kanıttır.</p></div>
+      <div class="why"><div class="wic" data-si="building"></div><h4 data-i18n="why.c4t">UÇBS uyumu kendiliğinden</h4>
+        <p data-i18n="why.c4d">Atık beyanı ve TABS bildirimi platformdan üretilir. Doğrudan giderseniz bu yükü kendiniz taşırsınız.</p></div>
+      <div class="why"><div class="wic" data-si="star"></div><h4 data-i18n="why.c5t">Taşınabilir itibar</h4>
+        <p data-i18n="why.c5d">Her başarılı teslim itibar biriktirir ve yalnız platformda geçerlidir. Ağ büyüdükçe avantajınız artar.</p></div>
+      <div class="why"><div class="wic" data-si="leaf"></div><h4 data-i18n="why.c6t">Karbon &amp; fiyat şeffaflığı</h4>
+        <p data-i18n="why.c6d">İşlem başına karbon sertifikası ve canlı fiyat endeksi. Adil fiyatı görür, karbon değerini belgelersiniz.</p></div>
     </div>
 
-    <div class="card pad" style="margin-top:16px">
-      <h3 style="font-size:16px">Doğrudan gidersen ne kaybedersin?</h3>
-      <p class="small muted" style="margin:4px 0 12px">Bir işlem için kaba karşılaştırma. Varsayımlar: aracı komisyonu %10, ReLoop komisyonu %3, karbon fiyatı 1.000 TL/ton, CO₂ ~1,6 kg/kg.</p>
-      <div class="row" style="gap:18px;margin-bottom:14px">
-        <div class="sld" style="grid-template-columns:130px 1fr 88px;flex:1;min-width:240px"><label>Miktar (kg)</label>
-          <input type="range" id="nd-kg" min="200" max="5000" step="100" value="1000" aria-label="Miktar kg"><span class="sv" id="nd-kg-v">1.000</span></div>
-        <div class="sld" style="grid-template-columns:130px 1fr 88px;flex:1;min-width:240px"><label>Fiyat (TL/kg)</label>
-          <input type="range" id="nd-fiyat" min="10" max="40" step="1" value="20" aria-label="Fiyat TL/kg"><span class="sv" id="nd-fiyat-v">20</span></div>
+    <div class="card pad" style="margin-top:20px">
+      <div class="card-t"><span data-i18n="why.calc">Doğrudan gidersen ne kaybedersin?</span><span class="tag" data-i18n="why.calcTag">illüstratif hesap</span></div>
+      <p class="small muted" style="margin:0 0 16px" data-i18n="why.calcSub">Tek bir işlem için kaba karşılaştırma. Varsayımlar: aracı komisyonu %10, ReLoop komisyonu %3, karbon fiyatı 1.000 TL/ton, CO₂ ~1,6 kg/kg.</p>
+      <div class="row" style="gap:24px;margin-bottom:16px">
+        <div class="sld" style="grid-template-columns:130px 1fr 88px;flex:1;min-width:260px"><label for="nd-kg" data-i18n="why.qty">Miktar (kg)</label>
+          <input type="range" id="nd-kg" min="200" max="5000" step="100" value="1000"><span class="sv" id="nd-kg-v">1.000</span></div>
+        <div class="sld" style="grid-template-columns:130px 1fr 88px;flex:1;min-width:260px"><label for="nd-fiyat" data-i18n="why.price">Fiyat (TL/kg)</label>
+          <input type="range" id="nd-fiyat" min="10" max="40" step="1" value="20"><span class="sv" id="nd-fiyat-v">20</span></div>
       </div>
       <div class="vs">
-        <div class="direct"><h4><span data-si="alert"></span> Doğrudan / aracı</h4>
-          <ul id="nd-direct"></ul></div>
-        <div class="reloop"><h4><span data-si="check"></span> ReLoop ile</h4>
-          <ul id="nd-reloop"></ul></div>
+        <div class="direct"><h4><span data-si="alert"></span> <span data-i18n="why.direct">Doğrudan / aracı ile</span></h4><ul id="nd-direct"></ul></div>
+        <div class="reloop"><h4><span data-si="check"></span> <span data-i18n="why.withReloop">ReLoop ile</span></h4><ul id="nd-reloop"></ul></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ MEVZUAT & UYGUNLUK (çift mevzuat: devlet + firma) ============ -->
+  <!-- ============ MEVZUAT & UYGUNLUK ============ -->
   <section class="panel" id="tab-mevzuat">
-    <div class="card pad" style="margin-bottom:14px">
-      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:260px">
-          <h3>Mevzuat &amp; Uygunluk <span class="tag info">çift mevzuat</span></h3>
-          <p class="small muted" style="margin:5px 0 0;max-width:80ch">Bir fire partisini iki mevzuata göre değerlendiririz. <b>Devlet</b> (UÇBS/TABS, atık kodu) sağlanmazsa işlem hukuken açılamaz — <b>engellenir</b>. <b>Firma</b> (GRS/OEKO-TEX/ZDHC kabul kriteri) sağlanmazsa alıcı reddedebilir — <b>uyarılır</b>.</p>
-        </div>
-        <label class="small" style="min-width:230px">Fire partisi (DMP)
-          <select id="mv-parti" aria-label="Değerlendirilecek parti" style="width:100%;margin-top:4px"></select>
-        </label>
+    <div class="hero" style="padding-top:8px">
+      <div>
+        <div class="eyebrow" data-i18n="mv.eyebrow">Çift mevzuat</div>
+        <h2 style="font-size:clamp(2rem,3.4vw,3rem);max-width:none" data-i18n="mv.title">Mevzuat &amp; uygunluk</h2>
+        <p class="lead" data-i18n-html="mv.sub">Her partiyi iki katmanda değerlendiririz. <b>Devlet</b> katmanı (UÇBS/TABS, atık kodu) sağlanmazsa işlem hukuken açılamaz — <b>engellenir</b>. <b>Firma</b> katmanı (GRS/OEKO-TEX/ZDHC kabul kriterleri) sağlanmazsa alıcı reddedebilir — <b>uyarılır</b>.</p>
+      </div>
+    </div>
+    <div class="card pad" style="margin:24px 0 16px">
+      <div class="row" style="gap:16px;align-items:flex-end">
+        <div style="flex:1;min-width:260px"><label class="fld" for="mv-parti" data-i18n="mv.pick">Fire partisi (DMP)</label>
+          <select id="mv-parti"></select></div>
+        <span class="badge-demo" data-i18n="badge.demo">Demo verisi</span>
       </div>
     </div>
     <div id="mv-root"></div>
@@ -342,11 +344,13 @@
   <section class="panel" id="tab-mense"><div id="mense-root"></div></section>
   <section class="panel" id="tab-goruntu"><div id="goruntu-root"></div></section>
 
-  <div class="foot">
-    <div class="foot-brand"><b>ReLoop</b> — döngüsel kaynak için B2B eşleştirme, Dijital Malzeme Pasaportu ve kamu-entegre raporlama</div>
-    <div>© 2026 ReLoop · Örnek verilerle çalışır · kamu entegrasyonu (UÇBS/TABS) örnek akışla gösterilir</div>
-  </div>
+  <footer class="foot">
+    <div><span class="foot-brand">ReLoop</span> · <span data-i18n="foot.l1">Tekstil firesi için Dijital Malzeme Pasaportu, açıklanabilir eşleştirme ve kamu raporlaması</span></div>
+    <div data-i18n="foot.l2">© 2026 ReLoop · Sentetik demo verisiyle çalışır · UÇBS/TABS iletimi örnek akışla gösterilir</div>
+  </footer>
 </main>
+
+<div class="present-hint" data-i18n="present.hint">← → sekmeler · Esc çıkış</div>
 
 <script>
 /*__RELOOP_JS__*/

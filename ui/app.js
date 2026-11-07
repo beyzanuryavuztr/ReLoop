@@ -1,6 +1,33 @@
 "use strict";
 const RELOOP = __RELOOP_DATA__;
 
+/* ---------------- Ortam + kalıcı tercihler ----------------
+   Parite testi bu betiği DOM'suz bir VM'de çalıştırır → tarayıcı API'leri hep korumalı. */
+const HAS_DOM = typeof document !== 'undefined' && !!document.documentElement;
+function pref(k, v){
+  try{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }
+  catch(e){}
+  return null;
+}
+
+// URL parametreleri (?theme=light&lang=en&tab=pazar&persona=kamu&present=1) — stant ve ekran görüntüsü için
+const QS = (function(){ const o={}; try{ if (typeof location!=='undefined' && typeof URLSearchParams==='function'){
+  const q=new URLSearchParams(location.search); for (const k of ['theme','lang','tab','persona','present']) { const v=q.get(k); if (v) o[k]=v; } } }catch(e){}
+  return o; })();
+
+/* ---------------- Tema (koyu varsayılan; seçim hatırlanır) ---------------- */
+let curTheme = 'dark';
+function applyTheme(t){
+  curTheme = (t === 'light') ? 'light' : 'dark';
+  if (!HAS_DOM) return;
+  document.documentElement.setAttribute('data-theme', curTheme);
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m && m.setAttribute) m.setAttribute('content', curTheme === 'dark' ? '#0A0B0D' : '#F7F6F2');
+  const b = document.getElementById('theme-btn');
+  if (b) b.innerHTML = icon(curTheme === 'dark' ? 'sun' : 'moon', 17);
+}
+function toggleTheme(){ applyTheme(curTheme === 'dark' ? 'light' : 'dark'); pref('reloop_theme', curTheme); }
+
 /* ---------------- Canlı backend API katmanı (opsiyonel) ----------------
    Gerçek FastAPI backend AÇIKSA "canlı" sekmeler (Optimizasyon/Fiyat/Etki/Menşe/Görüntü)
    ondan beslenir. Kapalıysa bu sekmeler "backend'e bağlanın" der; mevcut 7 sekme
@@ -39,13 +66,13 @@ async function apiPost(path, body) {
 }
 // Canlı gerektiren sekmeler için ortak "backend kapalı" mesajı
 function needBackend(host, ne) {
-  host.innerHTML = '<div class="card" style="padding:22px;text-align:center">'
-    + '<div style="font-size:15px;font-weight:700;color:var(--orta)">' + ne
-    + ' — canlı backend gerektirir</div>'
-    + '<p style="color:var(--gri);margin:8px 0 0">Kök klasördeki <code>baslat_windows.bat</code> (Windows) ya da '
+  host.innerHTML = '<div class="card pad" style="text-align:center;padding:48px 24px">'
+    + '<div style="width:52px;height:52px;margin:0 auto 14px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)">' + icon('database', 24) + '</div>'
+    + '<div style="font-size:1.25rem;font-weight:700;letter-spacing:-.02em">' + ne + ' — canlı backend gerektirir</div>'
+    + '<p class="muted" style="margin:10px auto 0;max-width:62ch;line-height:1.7">Kök klasördeki <code>baslat_windows.bat</code> (Windows) ya da '
     + '<code>baslat_mac.command</code> (macOS) dosyasına çift tıklayın; arayüz <code>http://127.0.0.1:8000/app</code> '
-    + 'adresinde açılır ve 12 sekme de canlı gelir.<br>'
-    + 'Elle: <code>cd backend &amp;&amp; uvicorn app.main:app</code> · '
+    + 'adresinde açılır ve 12 sekme de canlı gelir.</p>'
+    + '<p class="muted small dev-only" style="margin:8px 0 0">Elle: <code>cd backend &amp;&amp; uvicorn app.main:app</code> · '
     + 'başka makine: <code>?api=http://SUNUCU:8000</code></p></div>';
 }
 const LIVE_TABS = new Set(["optim", "fiyat", "etki", "mense", "goruntu"]);
@@ -207,7 +234,10 @@ function enIyiEslesme(p){
 
 /* ---------------- Yardımcı görseller ---------------- */
 const pct = x => Math.round(x*100);
-const fmt = (x,d=0) => x.toLocaleString('tr-TR',{minimumFractionDigits:d, maximumFractionDigits:d});
+function numLocale(){ return 'tr-TR'; }
+function fmtDate(v){ try{ const d=new Date(v); if(isNaN(d)) return ''+v;
+  return d.toLocaleString(numLocale(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''+v; } }
+const fmt = (x,d=0) => x.toLocaleString(numLocale(),{minimumFractionDigits:d, maximumFractionDigits:d});
 const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; };
 function toast(msg, tip){
   let root=document.getElementById('toast-root');
@@ -239,6 +269,13 @@ const ICON = {
   bag:     '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   coins:   '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3"/><ellipse cx="15" cy="14" rx="6" ry="3"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-3"/>',
   star:    '<path d="m12 4 2.3 4.7 5.2.8-3.7 3.6.9 5.1L12 15.8 7.3 18.3l.9-5.1L4.5 9.5l5.2-.8z"/>',
+  sun:     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:    '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  layers:  '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  link:    '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  file:    '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  reset:   '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  route:   '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>',
 };
 function icon(name, size=18){
   const p = ICON[name] || '';
@@ -247,14 +284,22 @@ function icon(name, size=18){
 }
 
 /* ---------------- Sayı count-up animasyonu (premium his) ---------------- */
-function countUp(elm, target, dec=0, dur=780){
-  const f = v => v.toLocaleString('tr-TR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+function countUp(elm, target, dec=0, dur=1300){
+  const f = v => v.toLocaleString(numLocale(),{minimumFractionDigits:dec,maximumFractionDigits:dec});
   elm.textContent = f(target);   // önce nihai değer (animasyon yoksa da doğru)
   if (typeof requestAnimationFrame!=='function' || typeof performance==='undefined') return;
-  const t0 = performance.now();
-  const tick = now => { const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
-    elm.textContent = f(target*e); if(p<1) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
+  if (HAS_DOM && typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const run = () => {
+    const t0 = performance.now();
+    const tick = now => { const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,4);
+      elm.textContent = f(p<1 ? target*e : target); if(p<1) requestAnimationFrame(tick); };
+    elm.textContent = f(0); requestAnimationFrame(tick);
+  };
+  // Ekranda görünür olunca say (aşağıdaki kartlar boşuna erken saymasın)
+  if (typeof IntersectionObserver==='function'){
+    const io = new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); run(); } }, {threshold:.25});
+    io.observe(elm);
+  } else run();
 }
 function animateCounts(container){
   if(!container || !container.querySelectorAll) return;
@@ -263,16 +308,16 @@ function animateCounts(container){
 }
 
 function ring(score, size=46){
-  const r = size/2 - 4, c = 2*Math.PI*r, off = c*(1-score);
-  const col = score>=0.9 ? '#1f8a54' : score>=0.75 ? '#2f7d5b' : '#c9761d';
-  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
-    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e7efec" stroke-width="5"/>
-    <circle class="ringp" style="--c:${c.toFixed(1)};--off:${off.toFixed(1)}"
-      cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="5"
+  const r = size/2 - 4, c = 2*Math.PI*r, off = c*(1-score), sw = size>=56 ? 5 : 4;
+  const col = score>=0.9 ? 'var(--verified)' : score>=0.75 ? 'var(--accent)' : 'var(--warn)';
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${pct(score)}%">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--surface-3)" stroke-width="${sw}"/>
+    <circle class="ringp" style="--c:${c.toFixed(1)};--off:${off.toFixed(1)};stroke:${col}"
+      cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${sw}"
       stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"
       transform="rotate(-90 ${size/2} ${size/2})"/>
-    <text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle"
-      font-size="${size*0.30}" font-weight="800" fill="${col}">${pct(score)}</text></svg>`;
+    <text class="ring-t" x="50%" y="53%" text-anchor="middle" dominant-baseline="middle"
+      font-size="${(size*0.3).toFixed(1)}" style="fill:var(--ink)">${pct(score)}</text></svg>`;
 }
 function breakdownHTML(bilesen){
   const k = katki(bilesen);
@@ -285,11 +330,63 @@ function breakdownHTML(bilesen){
   return h + '</div>';
 }
 
+/* ---------------- Dijital Malzeme Pasaportu — belge kartı ----------------
+   DMP Oluştur (canlı taslak) ve Menşe (kayıtlı pasaport) aynı bileşeni kullanır. */
+async function sha256Hex(str){
+  try{
+    if (typeof crypto==='undefined' || !crypto.subtle || typeof TextEncoder==='undefined') return null;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){ return null; }
+}
+const ASCII_TR = {'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','Ç':'C','Ğ':'G','İ':'I','Ö':'O','Ş':'S','Ü':'U'};
+function mrzLine(p, code){
+  const a = s => (''+s).replace(/[çğıöşüÇĞİÖŞÜ]/g, c=>ASCII_TR[c]).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const comp = `CO${Math.round(p.pamuk)}PE${Math.round(p.polyester)}EL${Math.round(p.elastan)}`;
+  const line = `DMP<TR<${a(p.sehir).slice(0,3)}${a(code)}<<${comp}<<${(C.atik_kodu||'04 02 22').replace(/\s/g,'')}<<${a(p.kalite)}`;
+  return (line + '<'.repeat(44)).slice(0, 44);
+}
+function fiberBar(p){
+  const parts = [['pamuk', p.pamuk, 'var(--ink-2)'], ['polyester', p.polyester, 'var(--c1)'], ['elastan', p.elastan, 'var(--accent)']];
+  const tot = Math.max(1, p.pamuk + p.polyester + p.elastan);
+  const lab = {pamuk:'Pamuk', polyester:'Polyester', elastan:'Elastan'};
+  return `<div class="fbar">${parts.filter(x=>x[1]>0).map(([k,v,c],i)=>`<i style="width:${(v/tot*100).toFixed(1)}%;background:${c};animation-delay:${i*.08}s"></i>`).join('')}</div>`
+    + `<div class="fleg">${parts.map(([k,v,c])=>`<span><i style="background:${c}"></i>${lab[k]} %${fmt(v, v%1?1:0)}</span>`).join('')}</div>`;
+}
+function passportHTML(p, o){
+  o = o || {};
+  const code = o.code || p.id;
+  const seal = p.dogrulanmis ? `<span class="seal">${icon('check',13)} NIR/lab doğrulanmış</span>`
+                             : `<span class="seal decl">Beyan</span>`;
+  const f = (l, d) => `<div class="pp-f"><div class="l">${l}</div><div class="d">${d}</div></div>`;
+  return `<article class="pp" aria-label="Dijital Malzeme Pasaportu ${escH(code)}">
+    <div class="pp-head"><div><div class="pp-type">Dijital Malzeme Pasaportu</div><div class="pp-id">${escH(code)}</div></div>${seal}</div>
+    <div class="pp-body">
+      <div class="pp-fields">
+        ${f('Kumaş', escH(p.kumas))}
+        ${f('Menşe', escH(p.sehir) + ', TR')}
+        ${f('Gramaj', fmt(p.gramaj) + ' g/m²')}
+        ${f('Miktar · kalite', fmt(p.miktar_kg) + ' kg · ' + escH(p.kalite))}
+        <div class="pp-f pp-comp"><div class="l">Lif kompozisyonu</div>${fiberBar(p)}</div>
+        ${f('Atık kodu', `<span class="mono">${escH(C.atik_kodu || '04 02 22')}</span>`)}
+        ${o.extra || f('Taban fiyat', p.min_fiyat != null ? fmt(p.min_fiyat) + ' TL/kg' : '—')}
+      </div>
+      <div class="pp-side">
+        ${o.qr ? `<div class="pp-qr"><img src="${o.qr}" alt="QR — ${escH(code)}" width="106" height="106"></div>` : ''}
+        <div class="pp-fp">SHA-256<br><b id="${o.fpId || ''}">${o.fp ? escH(o.fp.slice(0,8)+'…'+o.fp.slice(-4)) : '…'}</b></div>
+      </div>
+    </div>
+    <div class="pp-mrz" aria-hidden="true">${escH(mrzLine(p, code))}</div>
+  </article>`;
+}
+
 /* ---------------- Haritalar (offline, saf SVG) ---------------- */
-const SEHIR_RENK = {"İstanbul":"#3563b0","Tekirdağ":"#5b8def","Bursa":"#7b5cc0","İzmir":"#2b8fb5",
-  "Denizli":"#1f9e8f","Uşak":"#2f7d5b","Kayseri":"#b8873a","Kahramanmaraş":"#c9761d",
-  "Gaziantep":"#c14b3a","Adana":"#a8506f"};
-const halo = 'paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"';
+// Şehir renkleri tema token'larından gelir (--c1..--c10) → iki temada da okunur.
+const SEHIR_RENK = {"İstanbul":"var(--c1)","Tekirdağ":"var(--c9)","Bursa":"var(--c2)","İzmir":"var(--c4)",
+  "Denizli":"var(--c3)","Uşak":"var(--c5)","Kayseri":"var(--c7)","Kahramanmaraş":"var(--c8)",
+  "Gaziantep":"var(--c10)","Adana":"var(--c6)"};
+const halo = 'paint-order="stroke" style="stroke:var(--map-sea)" stroke-width="3.5" stroke-linejoin="round"';
+const haloL = 'paint-order="stroke" style="stroke:var(--map-land)" stroke-width="3.5" stroke-linejoin="round"';
 
 // -- Gerçek coğrafi projeksiyon (Türkiye sınırı + noktalar aynı düzlemde) --
 function geoSinir(){ return RELOOP.harita_sinir || []; }
@@ -309,17 +406,17 @@ function ringPath(r, P){
 }
 
 // -- ULUSAL HARİTA (Kamu Dashboard): ülke ayak izi --
-function ulusalHaritaSVG(W=660, H=300){
+function ulusalHaritaSVG(W=880, H=400){
   const rings=geoSinir();
   if(!rings.length) return '<div class="muted small" style="padding:20px">Harita verisi yok.</div>';
   const P=geoProj(W,H,14);
   let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Türkiye tekstil pilot bölge haritası">`;
-  g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#eaf3f4"/>`;
-  for(const r of rings) g+=`<path d="${ringPath(r,P)}" fill="#e5efe8" stroke="#a9c6b8" stroke-width="1.2"/>`;
+  g+=`<rect x="0" y="0" width="${W}" height="${H}" style="fill:var(--map-sea)"/>`;
+  for(const r of rings) g+=`<path d="${ringPath(r,P)}" style="fill:var(--map-land);stroke:var(--map-border)" stroke-width="1"/>`;
   // tüm partiler — şehir renginde soluk noktalar (ekosistem yoğunluğu)
   for(const p of RELOOP.partiler){
-    const c=SEHIR_RENK[p.sehir]||"#6b8078";
-    g+=`<circle cx="${P.x(p.lon).toFixed(1)}" cy="${P.y(p.lat).toFixed(1)}" r="2.3" fill="${c}" opacity=".55"/>`;
+    const c=SEHIR_RENK[p.sehir]||"var(--muted)";
+    g+=`<circle cx="${P.x(p.lon).toFixed(1)}" cy="${P.y(p.lat).toFixed(1)}" r="2.3" style="fill:${c}" opacity=".6"/>`;
   }
   // şehir merkezleri: sayaç + etiket (yakın şehirlerde etiket üst/alt kaydırılır → çakışma yok)
   const say={}; for(const p of RELOOP.partiler) say[p.sehir]=(say[p.sehir]||0)+1;
@@ -327,13 +424,13 @@ function ulusalHaritaSVG(W=660, H=300){
   const collides=(x,y,w)=> placed.some(pl=> Math.abs(pl.x-x) < (w+pl.w)/2 + 3 && Math.abs(pl.y-y) < 12);
   const cities=Object.entries(RELOOP.sehirler).sort((a,b)=> P.y(a[1][0]) - P.y(b[1][0]));
   for(const [ad,ll] of cities){
-    const x=P.x(ll[1]), y=P.y(ll[0]), c=SEHIR_RENK[ad]||"#2f7d5b";
-    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${c}" stroke="#fff" stroke-width="1.6"/>`;
+    const x=P.x(ll[1]), y=P.y(ll[0]), c=SEHIR_RENK[ad]||"var(--accent)";
+    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" style="fill:${c};stroke:var(--map-land)" stroke-width="2"/>`;
     const label=`${ad} · ${say[ad]||0}`, w=label.length*5.6;
     const cand=[y-9, y+17, y-21, y+29];
     let ly=cand.find(cy=>!collides(x,cy,w)); if(ly===undefined) ly=y-9;
     placed.push({x, y:ly, w});
-    g+=`<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#12352a" ${halo}>${escH(label)}</text>`;
+    g+=`<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" ${haloL.replace('style="','style="fill:var(--ink);')}>${escH(label)}</text>`;
   }
   return g+'</svg>';
 }
@@ -352,28 +449,30 @@ function menzilHaritaSVG(t, sel, adFull, W=560, H=330){
     return [cx+dx*pxPerKm, cy-dy*pxPerKm];
   };
   let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Seçili alıcı merkezde menzil haritası; en yakın halka ${rings[0]} km, dış halka ${outer} km">`;
-  g+=`<rect width="${W}" height="${H}" fill="#f1f7f5"/>`;
+  g+=`<rect width="${W}" height="${H}" style="fill:var(--map-sea)"/>`;
   for(const km of rings){
     const rr=km*pxPerKm, dis=km===outer;
-    g+=`<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="none" stroke="${dis?'#b9d2c6':'#dbe8e1'}" stroke-width="${dis?1.4:1}" stroke-dasharray="${dis?'':'4 4'}"/>`;
-    g+=`<text x="${cx.toFixed(1)}" y="${(cy-rr-4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#8aa199" ${halo}>${km} km</text>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="none" style="stroke:${dis?'var(--map-ring-out)':'var(--map-ring)'}" stroke-width="${dis?1.4:1}" stroke-dasharray="${dis?'':'4 4'}"/>`;
+    if (rr >= 34) g+=`<text x="${cx.toFixed(1)}" y="${(cy-rr-5).toFixed(1)}" text-anchor="middle" font-size="9.5" ${halo.replace('style="','style="fill:var(--muted);')}>${km} km</text>`;
   }
-  g+=`<text x="${cx.toFixed(1)}" y="15" text-anchor="middle" font-size="9" font-weight="700" fill="#9ab0a8" ${halo}>K</text>`;
+  g+=`<text x="${cx.toFixed(1)}" y="15" text-anchor="middle" font-size="9" font-weight="700" ${halo.replace('style="','style="fill:var(--faint);')}>N</text>`;
   // tüm uygun adaylar (soluk) — seçili hariç
   for(const x of adFull){
     if(x.p.id===sel.p.id) continue;
     const [px,py]=kmXY(x.p.lat,x.p.lon);
-    g+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="#9cc3b3" opacity=".7"/>`;
+    g+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" style="fill:var(--faint)" opacity=".9"/>`;
   }
-  // SEÇİLİ eşleşme — vurgulanır
+  // SEÇİLİ eşleşme — vurgulanır; etiket noktanın YANINA konur (merkez etiketiyle çakışmaz)
   const [sx,sy]=kmXY(sel.p.lat, sel.p.lon);
-  g+=`<line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#2f7d5b" stroke-width="2.4"/>`;
-  g+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6.5" fill="#12352a" stroke="#fff" stroke-width="1.6"/>`;
-  const up = sy > cy;   // dot merkezin altındaysa etiketi üste, değilse alta koy (merkez etiketiyle çakışmasın)
-  g+=`<text x="${sx.toFixed(1)}" y="${(sy + (up?-11:16)).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#12352a" ${halo}>${sel.p.id} · ${Math.round(sel.s.mesafe_km)} km</text>`;
-  // merkez: alıcı
-  g+=`<circle cx="${cx}" cy="${cy}" r="7.5" fill="#c9761d" stroke="#fff" stroke-width="2.2"/>`;
-  g+=`<text x="${cx.toFixed(1)}" y="${(cy+ (sy>cy?-14:20)).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#c9761d" ${halo}>${t.sehir} · alıcı</text>`;
+  const right = sx >= cx;
+  g+=`<line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" style="stroke:var(--accent)" stroke-width="2.4" stroke-linecap="round"/>`;
+  g+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6.5" style="fill:var(--ink);stroke:var(--map-sea)" stroke-width="2"/>`;
+  const near = Math.hypot(sx-cx, sy-cy) < 28;
+  const ly = near ? cy - 16 : sy + 4;
+  g+=`<text x="${(sx + (right?12:-12)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right?'start':'end'}" font-size="10.5" font-weight="700" ${halo.replace('style="','style="fill:var(--ink);')}>${sel.p.id} · ${Math.round(sel.s.mesafe_km)} km</text>`;
+  // merkez: alıcı — etiketi her zaman merkezin altında
+  g+=`<circle cx="${cx}" cy="${cy}" r="7.5" style="fill:var(--accent);stroke:var(--map-sea)" stroke-width="2.5"/>`;
+  g+=`<text x="${cx.toFixed(1)}" y="${(cy+24).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" ${halo.replace('style="','style="fill:var(--accent);')}>${t.sehir} · alıcı</text>`;
   return g+'</svg>';
 }
 
@@ -381,16 +480,21 @@ function menzilHaritaSVG(t, sel, adFull, W=560, H=330){
 function renderGenel(){
   const d = hesaplaDashboard();
   const kp = document.getElementById('genel-kpis');
-  kp.innerHTML = [
-    ['card kpi', `<div class="v"><b data-count="${d.eslesen}">0</b>/${d.toplam}</div><div class="u">Eşleşen fire partisi (%${d.basari} başarı)</div>`],
-    ['card kpi', `<div class="v"><span data-count="${d.ton}" data-dec="1">0</span> <span style="font-size:16px">ton</span></div><div class="u">Yönlendirilen malzeme</div>`],
-    ['card kpi', `<div class="v">%<span data-count="${d.ort_skor}">0</span></div><div class="u">Ortalama eşleşme skoru (%${d.min}–%${d.max})</div>`],
-    ['card kpi', `<div class="v"><span data-count="${d.ort_mesafe}">0</span> <span style="font-size:16px">km</span></div><div class="u">Ortalama mesafe (bölge-içi)</div>`],
-  ].map(([c,h])=>`<div class="${c}">${h}</div>`).join('');
+  const stat = (ic, k, v, s) => `<div class="stat"><div class="k">${icon(ic,15)} ${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  kp.innerHTML =
+      stat('layers', 'Yönlendirilen malzeme', `<span data-count="${d.ton}" data-dec="1">0</span><small>ton</small>`, 'depolama ve yakma yerine geri kazanıma')
+    + stat('leaf', 'Önlenen CO₂e', `<span data-count="${Math.round(d.co2)}">0</span><small>ton</small>`, 'lif düzeyi · 1,6 kg CO₂e/kg (konservatif)')
+    + stat('drop', 'Su tasarrufu', `<span data-count="${d.su}" data-dec="1">0</span><small>milyon L</small>`, 'ham pamuğa göre')
+    + stat('target', 'Eşleşen parti', `<span data-count="${d.eslesen}">0</span><small>/ ${d.toplam}</small>`, `<b>%${d.basari}</b> eşleşme oranı`);
+  document.getElementById('genel-sub').innerHTML =
+      `<span>Ortalama skor <b>%${d.ort_skor}</b> (%${d.min}–%${d.max})</span>`
+    + `<span>Ortalama mesafe <b>${d.ort_mesafe} km</b></span>`
+    + `<span>Yakalanan DMP tutarsızlığı <b>${d.tutarsiz}</b></span>`;
   animateCounts(kp);
 
-  // formül kırılımı (§9 örnek parti üzerinden)
-  document.getElementById('formul-brk').innerHTML = breakdownHTML(RELOOP.ornek9.bilesen);
+  // formül kırılımı (rapordaki örnek parti üzerinden)
+  document.getElementById('formul-brk').innerHTML = breakdownHTML(RELOOP.ornek9.bilesen)
+    + `<div class="total-line"><span class="muted small mono">MatchScore = Σ ağırlık × bileşen</span><span class="big">%${pct(RELOOP.ornek9.skor)}</span></div>`;
   document.getElementById('genel-dist').innerHTML = distHTML(d.skorlar) +
     `<div class="distats">
        <span><b>%${d.min}</b><small>en düşük</small></span>
@@ -484,21 +588,26 @@ function selectTalep(id){
 function showDetay(a, adFull){
   const p=a.p, t=seciliTalep, s=a.s;
   document.getElementById('detay').innerHTML = `
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h3>${p.id} → ${t.id}</h3>
-        <div class="small muted">${escH(p.fabrika)} (${p.sehir}) → ${escH(t.alici)} (${t.sehir})</div></div>
-      <div style="text-align:center">${ring(a.skor,60)}</div>
+    <div class="card-t" style="margin-bottom:14px"><span class="mono" style="font-weight:600">${escH(p.id)} → ${escH(t.id)}</span><span class="tag">${Math.round(s.mesafe_km)} km</span></div>
+    <div class="mhero">
+      <div class="party"><div class="r">Satıcı · anlaşmaya kadar gizli</div><div class="n">${escH(p.sehir)} · ${escH(p.kumas)}</div>
+        <div class="m">${fmt(p.miktar_kg)} kg · %${Math.round(p.pamuk)} pamuk · ${escH(p.kalite)}</div></div>
+      <div class="wire"><svg class="line" viewBox="0 0 150 96" preserveAspectRatio="none" aria-hidden="true">
+          <path class="base" d="M0 48H150"/><path class="live" d="M0 48H150"/></svg>
+        <div class="score">${ring(a.skor,64)}</div></div>
+      <div class="party right"><div class="r">Alıcı · anlaşmaya kadar gizli</div><div class="n">${escH(t.sehir)} · geri dönüşümcü</div>
+        <div class="m">${fmt(t.ihtiyac_kg)} kg ihtiyaç · ≥%${t.min_pamuk} pamuk</div></div>
     </div>
     <hr class="sep">
     <div class="mapbox">${menzilHaritaSVG(t, a, adFull)}</div>
-    <div class="legend"><span><i style="background:#c9761d"></i>Alıcı (merkez)</span>
-      <span><i style="background:#12352a"></i>Seçili eşleşme</span>
-      <span><i style="background:#9cc3b3"></i>Diğer uygun adaylar</span>
-      <span>eş-merkezli halkalar = menzil (km) · sert filtre ${C.mesafe_yaricap} km</span></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Alıcı (merkez)</span>
+      <span><i style="background:var(--ink)"></i>Seçili eşleşme</span>
+      <span><i style="background:var(--faint)"></i>Diğer uygun adaylar</span>
+      <span>halkalar = menzil · sert filtre ${C.mesafe_yaricap} km</span></div>
     <hr class="sep">
-    <h3 style="font-size:15px">Skor nasıl oluştu? <span class="small muted">(açıklanabilir)</span></h3>
+    <div class="card-t"><span>Skor nasıl oluştu?</span><span class="tag accent">açıklanabilir</span></div>
     ${breakdownHTML(s.bilesen)}
-    <div class="total-line"><span class="muted small">MatchScore = Σ ağırlık × bileşen</span>
+    <div class="total-line"><span class="muted small mono">MatchScore = Σ ağırlık × bileşen</span>
       <span class="big">%${pct(a.skor)}</span></div>
     <hr class="sep">
     <div id="islem-panel"></div>`;
@@ -548,7 +657,7 @@ function islemRender(){
   const alici = gizli ? 'Alıcı · kimlik gizli' : escH(t.alici);
   const uretici = gizli ? 'Üretici · kimlik gizli' : escH(p.fabrika);
   let h = `<div class="row" style="justify-content:space-between;align-items:center">
-      <h3 style="font-size:15px">İşlem — kör teklif &amp; escrow</h3>
+      <div class="card-t" style="margin:0">İşlem — kör teklif &amp; escrow</div>
       <span class="tag ${gizli?'info':'ok'}">${gizli?'kör aşama · kimlikler gizli':'kimlikler açıldı'}</span></div>
     <div class="row small muted" style="gap:14px;margin:6px 0 12px">
       <span class="ico-row">${icon('building',15)} ${alici}</span>
@@ -561,11 +670,11 @@ function islemRender(){
       <label class="fld">Kör teklif (TL/kg) — taban ${taban}, tavan ${tavan}</label>
       <div class="row" style="gap:12px">
         <input type="range" id="tk-fiyat" min="${taban}" max="${tavan}" step="1" value="${islem.teklif}" style="flex:1" aria-label="Teklif fiyatı">
-        <b id="tk-val" style="min-width:78px;text-align:right;font-size:18px;color:var(--orta)">${islem.teklif} TL/kg</b>
+        <b id="tk-val" class="mono" style="min-width:96px;text-align:right;font-size:1.1rem;color:var(--ink)">${islem.teklif} TL/kg</b>
       </div>
       <button class="btn" id="tk-gonder" style="margin-top:12px">Kör teklif gönder →</button>${tlHTML()}`;
   } else if(islem.faz==='pazarlik'){
-    h += `<div class="warn-item" style="background:#e6eefb;border-color:#c7d8f4;color:#274d99;margin-bottom:10px">
+    h += `<div class="warn-item info" style="margin-bottom:10px">
         <span class="ic">↩</span><span>Üretici <b>${islem.karsi} TL/kg</b> karşı teklif verdi (senin teklifin ${islem.teklif}).</span></div>
       <div class="row" style="gap:10px">
         <button class="btn" id="tk-kabul">Karşı teklifi kabul et (${islem.karsi})</button>
@@ -573,7 +682,7 @@ function islemRender(){
       <div id="tk-artir-box" style="display:none;margin-top:12px">
         <div class="row" style="gap:12px">
           <input type="range" id="tk-fiyat" min="${islem.teklif}" max="${tavan}" step="1" value="${Math.min(tavan,islem.karsi)}" style="flex:1" aria-label="Yeni teklif fiyatı">
-          <b id="tk-val" style="min-width:78px;text-align:right;font-size:18px;color:var(--orta)">${Math.min(tavan,islem.karsi)} TL/kg</b>
+          <b id="tk-val" class="mono" style="min-width:96px;text-align:right;font-size:1.1rem;color:var(--ink)">${Math.min(tavan,islem.karsi)} TL/kg</b>
         </div>
         <button class="btn" id="tk-gonder" style="margin-top:10px">Yeni teklif gönder →</button>
       </div>${tlHTML()}`;
@@ -666,7 +775,7 @@ function kayitlariRender(){
   box.innerHTML = userPartiler.map(p=>{
     const uy = tutarsizlik(p);
     const rozet = uy.length ? `<span class="tag warn">${uy.length} uyarı</span>` : `<span class="tag ok">tutarlı</span>`;
-    return `<div class="row" style="justify-content:space-between;align-items:center;border:1px solid #e2ece7;border-radius:10px;padding:9px 12px">
+    return `<div class="row" style="justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface-2)">
       <div style="min-width:0"><b>${escH(p.id)}</b> · ${escH(p.fabrika)}
         <div class="small muted">${escH(p.kumas)} · %${Math.round(p.pamuk)} pamuk · ${fmt(p.miktar_kg)} kg · ${p.sehir} ${rozet}</div></div>
       <button class="btn ghost small" data-sil="${p.id}" aria-label="${p.id} kaydını sil">Sil</button></div>`;
@@ -689,19 +798,11 @@ function dmpParti(){
 function renderDMP(){
   const p = dmpParti();
   const toplam = p.pamuk+p.polyester+p.elastan;
-  document.getElementById('dmp-passport').innerHTML = `
-    <div class="passport"><div class="ph"><span class="id">DMP · ${p.id}</span>
-      <span class="small">${p.dogrulanmis?'● NIR/lab doğrulanmış':'○ beyan'}</span></div>
-      <div class="pb">
-        <div class="kv"><span class="k">Kumaş</span><span class="v">${p.kumas}</span></div>
-        <div class="kv"><span class="k">Kompozisyon</span><span class="v">%${p.pamuk} P · %${p.polyester} PE · %${p.elastan} EL</span></div>
-        <div class="kv"><span class="k">Gramaj</span><span class="v">${p.gramaj} g/m²</span></div>
-        <div class="kv"><span class="k">Kalite</span><span class="v">${p.kalite}</span></div>
-        <div class="kv"><span class="k">Miktar</span><span class="v">${fmt(p.miktar_kg)} kg</span></div>
-        <div class="kv"><span class="k">Taban fiyat</span><span class="v">${p.min_fiyat} TL/kg</span></div>
-        <div class="kv"><span class="k">Şehir</span><span class="v">${p.sehir}</span></div>
-        <div class="kv"><span class="k">İtibar</span><span class="v">${p.itibar.toFixed(2)}</span></div>
-      </div></div>`;
+  document.getElementById('dmp-passport').innerHTML = passportHTML(p, {code:'DMP-TASLAK', fpId:'dmp-fp',
+    extra:`<div class="pp-f"><div class="l">Fabrika itibarı</div><div class="d">${p.itibar.toFixed(2)}</div></div>`});
+  const _fpSeq = (renderDMP._seq = (renderDMP._seq||0) + 1);
+  sha256Hex(JSON.stringify(p)).then(h=>{ if(!h || _fpSeq!==renderDMP._seq) return;
+    const e=document.getElementById('dmp-fp'); if(e) e.textContent = h.slice(0,8)+'…'+h.slice(-4); });
   // tutarsızlık
   const uy = tutarsizlik(p);
   const wbox = document.getElementById('dmp-warns');
@@ -730,9 +831,9 @@ function renderDashboard(){
   const dc = document.getElementById('dash-cards');
   dc.innerHTML = [
     [`<b data-count="${d.eslesen}">0</b>/${d.toplam}`, `Eşleşen fire partisi · %${d.basari} başarı`],
-    [`<span data-count="${d.ton}" data-dec="1">0</span> <span style="font-size:15px">ton</span>`, 'Yönlendirilen malzeme'],
-    [`<span data-count="${Math.round(d.co2)}">0</span> <span style="font-size:15px">ton</span>`, 'Tahmini CO₂e azaltımı*'],
-    [`<span data-count="${d.su}" data-dec="1">0</span> <span style="font-size:15px">milyon litre</span>`, 'Tahmini su tasarrufu*'],
+    [`<span data-count="${d.ton}" data-dec="1">0</span><small>ton</small>`, 'Yönlendirilen malzeme'],
+    [`<span data-count="${Math.round(d.co2)}">0</span><small>ton</small>`, 'Tahmini CO₂e azaltımı*'],
+    [`<span data-count="${d.su}" data-dec="1">0</span><small>milyon litre</small>`, 'Tahmini su tasarrufu*'],
     [`%<span data-count="${d.ort_skor}">0</span>`, `Ortalama eşleşme skoru (%${d.min}–%${d.max})`],
     [`<span data-count="${d.tutarsiz}">0</span>`, 'DMP tutarsızlık uyarısı (yakalandı)'],
   ].map(([v,u])=>`<div class="card dcard"><div class="v">${v}</div><div class="u">${u}</div></div>`).join('');
@@ -744,7 +845,7 @@ function renderDashboard(){
   const eq = document.getElementById('dash-eq');
   eq.innerHTML = `<div class="card pad">
     <div class="row" style="justify-content:space-between;align-items:center">
-      <h3>Etki eşdeğerliği</h3><span class="tag">illüstratif · kaba dönüşüm</span></div>
+      <div class="card-t" style="margin:0">Etki eşdeğerliği</div><span class="tag">illüstratif · kaba dönüşüm</span></div>
     <div class="eqgrid">
       <div class="eqtile"><span class="eq-ic">${icon('leaf',20)}</span>
         <div><div class="eq-v"><span data-count="${agac}">0</span> ağaç</div>
@@ -854,7 +955,7 @@ function entGonder(){
   const log = document.getElementById('ent-log');
   if(!entPayload){ return; }
   const sonuc = semaDogrula(entPayload);
-  const satir = (ok,msg)=>`<div class="pill-status"><span class="dot" style="background:${ok?'#1f8a54':'#c0392b'}"></span> ${msg}</div>`;
+  const satir = (ok,msg)=>`<div class="pill-status"><span class="dot${ok?'':' bad'}"></span> ${msg}</div>`;
   if(sonuc.ok){
     const alan = Object.keys(TABS_SEMA).length;
     log.innerHTML =
@@ -915,49 +1016,51 @@ function hbar(label,val,max,unit,color){
     + `<span class="hb-v">${val}${unit||''}</span></div>`;
 }
 function svgScatter(pts, front){
-  const W=360,H=210,pad=28;
+  const W=380,H=220,pad=30;
   const xs=pts.map(p=>p.carbon_kg), ys=pts.map(p=>p.value);
   const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
   const sx=v=> pad + (xmax>xmin?(v-xmin)/(xmax-xmin):.5)*(W-2*pad);
   const sy=v=> H-pad - (ymax>ymin?(v-ymin)/(ymax-ymin):.5)*(H-2*pad);
   const dots = pts.map(p=>{ const on=(front||[]).includes(p.batch_code);
     return `<circle cx="${sx(p.carbon_kg).toFixed(1)}" cy="${sy(p.value).toFixed(1)}" r="${on?6:4}" `
-      + `fill="${on?'#2f7d5b':'#b9cfc6'}" ${on?'stroke="#3ee6a0" stroke-width="2"':''}>`
+      + `style="fill:${on?'var(--accent)':'var(--faint)'}${on?';stroke:var(--surface)':''}" ${on?'stroke-width="2"':'opacity=".7"'}>`
       + `<title>${escH(p.batch_code)} · cephe:${on?'evet':'hayır'}</title></circle>`; }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:230px" role="img" aria-label="Pareto cephesi">`
-    + `<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#d9e8e1"/>`
-    + `<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#d9e8e1"/>`
-    + `<text x="${W-pad}" y="${H-8}" font-size="10" fill="#7a8f87" text-anchor="end">karbon →</text>`
-    + `<text x="4" y="${pad-6}" font-size="10" fill="#7a8f87">değer ↑</text>${dots}</svg>`;
+  return `<svg class="svgchart" viewBox="0 0 ${W} ${H}" width="100%" style="max-height:240px" role="img" aria-label="Pareto cephesi">`
+    + `<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" style="stroke:var(--line-2)"/>`
+    + `<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" style="stroke:var(--line-2)"/>`
+    + `<text x="${W-pad}" y="${H-9}" font-size="10.5" style="fill:var(--muted)" text-anchor="end">karbon →</text>`
+    + `<text x="6" y="${pad-9}" font-size="10.5" style="fill:var(--muted)">değer ↑</text>${dots}</svg>`;
 }
 
 function svgLine(series, key){
-  const W=340,H=92,pad=10, vals=series.map(p=>p[key]);
+  const W=360,H=96,pad=10, vals=series.map(p=>p[key]);
   const mn=Math.min(...vals),mx=Math.max(...vals);
   const sx=i=> pad + (series.length>1?i/(series.length-1):0)*(W-2*pad);
   const sy=v=> H-pad - (mx>mn?(v-mn)/(mx-mn):.5)*(H-2*pad);
   const pts=series.map((p,i)=>`${sx(i).toFixed(1)},${sy(p[key]).toFixed(1)}`).join(' ');
-  const dots=series.map((p,i)=>`<circle cx="${sx(i).toFixed(1)}" cy="${sy(p[key]).toFixed(1)}" r="2.5" fill="#2f7d5b"/>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:100px" role="img" aria-label="trend">`
-    + `<polyline points="${pts}" fill="none" stroke="#3ee6a0" stroke-width="2.5"/>${dots}</svg>`;
+  const area=`${sx(0).toFixed(1)},${H-pad} ${pts} ${sx(series.length-1).toFixed(1)},${H-pad}`;
+  const dots=series.map((p,i)=>`<circle cx="${sx(i).toFixed(1)}" cy="${sy(p[key]).toFixed(1)}" r="2.5" style="fill:var(--accent)"/>`).join('');
+  return `<svg class="svgchart" viewBox="0 0 ${W} ${H}" width="100%" style="max-height:104px" role="img" aria-label="trend">`
+    + `<polygon points="${area}" style="fill:var(--accent-soft)"/>`
+    + `<polyline points="${pts}" fill="none" style="stroke:var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>${dots}</svg>`;
 }
 function svgSankey(ch){
-  const W=380,H=190, items=[['Tekstil → tekstil',ch.textile,'#3ee6a0'],['Downcycling',ch.downcycle,'#5bbf9a'],['RDF / enerji',ch.rdf,'#f0a35a']];
-  const sum=items.reduce((s,i)=>s+i[1],0)||1, sx0=20, tx=W-150, top=18, sh=H-36;
+  const W=400,H=200, items=[['Tekstil → tekstil',ch.textile,'var(--verified)'],['Downcycling',ch.downcycle,'var(--c1)'],['RDF / enerji',ch.rdf,'var(--warn)']];
+  const sum=items.reduce((s,i)=>s+i[1],0)||1, sx0=20, tx=W-160, top=20, sh=H-38;
   let y=top, bands='', nodes='', labels='';
   items.forEach(([name,val,col],i)=>{
     const h=sh*(val/sum), mid=(sx0+14+tx)/2;
-    bands += `<path d="M${sx0+14},${y} C${mid},${y} ${mid},${y} ${tx},${y} L${tx},${y+h} C${mid},${y+h} ${mid},${y+h} ${sx0+14},${y+h} Z" fill="${col}" opacity="0.5"/>`;
-    nodes += `<rect x="${tx}" y="${y}" width="12" height="${Math.max(2,h)}" rx="2" fill="${col}"/>`;
-    labels += `<text x="${tx+18}" y="${y+h/2+4}" font-size="12" fill="#12352a">${name} · ${val} parti</text>`;
+    bands += `<path d="M${sx0+14},${y} C${mid},${y} ${mid},${y} ${tx},${y} L${tx},${y+h} C${mid},${y+h} ${mid},${y+h} ${sx0+14},${y+h} Z" style="fill:${col}" opacity="0.32"/>`;
+    nodes += `<rect x="${tx}" y="${y}" width="12" height="${Math.max(2,h)}" rx="2" style="fill:${col}"/>`;
+    labels += `<text x="${tx+20}" y="${y+h/2+4}" font-size="12" style="fill:var(--ink)">${name} · ${val} parti</text>`;
     y+=h;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:210px" role="img" aria-label="Malzeme akışı (MFA)">`
-    + `<rect x="${sx0}" y="${top}" width="14" height="${sh}" rx="2" fill="#2f7d5b"/>`
-    + `<text x="${sx0}" y="${top-5}" font-size="11" fill="#7a8f87">Fire · ${sum} parti</text>${bands}${nodes}${labels}</svg>`;
+  return `<svg class="svgchart" viewBox="0 0 ${W} ${H}" width="100%" style="max-height:220px" role="img" aria-label="Malzeme akışı (MFA)">`
+    + `<rect x="${sx0}" y="${top}" width="14" height="${sh}" rx="2" style="fill:var(--ink-2)"/>`
+    + `<text x="${sx0}" y="${top-6}" font-size="11" style="fill:var(--muted)">Fire · ${sum} parti</text>${bands}${nodes}${labels}</svg>`;
 }
-function heatColor(t, max){ const r=max>0?t/max:0; // yeşil→turuncu yoğunluk
-  const g=Math.round(200-120*r), rr=Math.round(90+150*r); return `rgb(${rr},${g},110)`; }
+// Yoğunluk rengi: düşük → bilgi mavisi, yüksek → amber (iki temada da okunur)
+function heatColor(t, max){ const r=max>0?t/max:0; return `color-mix(in srgb, var(--accent) ${Math.round(25+75*r)}%, var(--c1))`; }
 
 /* --- Optimizasyon: Pareto slider + kaskad --- */
 async function initOptim(){
@@ -967,13 +1070,13 @@ async function initOptim(){
     '<div class="sec-h">Çok amaçlı optimizasyon</div>'
     + '<p class="sec-s">Bir talep için eşleşmeleri karbon, maliyet, mesafe ve değer ağırlıklarıyla anlık sırala. '
     + 'Pareto cephesi (domine edilmeyen alternatifler) vurgulanır. Kaskad, hiçbir firenin eşleşmesiz kalmadığını gösterir.</p>'
-    + '<div class="lgrid"><div class="card" style="padding:16px">'
+    + '<div class="lgrid"><div class="card pad">'
     + '<label class="sec-s" style="margin:0 0 6px;display:block">Talep</label>'
     + '<select id="op-dem" aria-label="Talep seçimi" style="width:100%;margin-bottom:6px"></select><div id="op-sliders"></div></div>'
-    + '<div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:6px">Pareto cephesi (karbon ↔ değer)</div><div id="op-scatter" class="spin">…</div></div></div>'
-    + '<div class="card" style="padding:16px;margin-top:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:8px">Sıralı eşleşmeler</div><div id="op-list" class="spin">Yükleniyor…</div></div>'
-    + '<div class="card" style="padding:16px;margin-top:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:8px">Kaskad yerleşimi — hiçbir fire eşleşmesiz kalmıyor</div><div id="op-casc" class="spin">Yükleniyor…</div></div>'
-    + '<div class="card" style="padding:16px;margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><div style="font-weight:700;color:var(--orta)">Proaktif eşleştirme · bekleyen ön eşleşmeler</div><button class="btn" id="op-forecast" style="padding:7px 12px">Fire tahmini üret</button></div><div id="op-notif"><span class="sec-s">Üretim planından fire tahmini yapıp olası alıcılara önceden bildirim gönderir.</span></div></div>';
+    + '<div class="card pad"><div class="card-t">Pareto cephesi (karbon ↔ değer)</div><div id="op-scatter" class="spin">…</div></div></div>'
+    + '<div class="card pad" style="margin-top:20px"><div class="card-t">Sıralı eşleşmeler</div><div id="op-list" class="spin">Yükleniyor…</div></div>'
+    + '<div class="card pad" style="margin-top:20px"><div class="card-t">Kaskad yerleşimi — hiçbir fire eşleşmesiz kalmıyor</div><div id="op-casc" class="spin">Yükleniyor…</div></div>'
+    + '<div class="card pad" style="margin-top:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><div class="card-t" style="margin:0">Proaktif eşleştirme · bekleyen ön eşleşmeler</div><button class="btn" id="op-forecast" style="padding:7px 12px">Fire tahmini üret</button></div><div id="op-notif"><span class="sec-s">Üretim planından fire tahmini yapıp olası alıcılara önceden bildirim gönderir.</span></div></div>';
   const Wt={carbon:25,cost:25,distance:25,value:25}, lab={carbon:'Karbon',cost:'Maliyet',distance:'Mesafe',value:'Değer'};
   document.getElementById('op-sliders').innerHTML = Object.keys(Wt).map(k=>
     `<div class="sld"><label>${lab[k]}</label><input type="range" min="0" max="100" value="${Wt[k]}" data-w="${k}" aria-label="${lab[k]} ağırlığı"><span class="sv" id="sv-${k}">${Wt[k]}</span></div>`).join('');
@@ -1020,8 +1123,8 @@ async function initFiyat(){
   host.innerHTML =
     '<div class="sec-h">Fire endeksi & hedonik fiyat</div>'
     + '<p class="sec-s">Lif sınıfı, kalite ve bölgeye göre canlı fiyat göstergesi; ve özelliklerden fiyat tahmin eden hedonik regresyon (önerilen fiyat + güven aralığı).</p>'
-    + '<div class="lgrid"><div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:6px">Endeks (TL/kg)</div><div id="fi-idx" class="spin">Yükleniyor…</div></div>'
-    + '<div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:8px">Önerilen fiyat hesaplayıcı</div><div id="fi-calc"></div></div></div>';
+    + '<div class="lgrid"><div class="card pad"><div class="card-t">Endeks (TL/kg)</div><div id="fi-idx" class="spin">Yükleniyor…</div></div>'
+    + '<div class="card pad"><div class="card-t">Önerilen fiyat hesaplayıcı</div><div id="fi-calc"></div></div></div>';
   const idx = await apiGet('/pricing/index').catch(()=>null);
   if(idx){ const o=idx.overall;
     const top = idx.by_group.slice().sort((a,b)=>b.n-a.n).slice(0,6);
@@ -1066,12 +1169,12 @@ async function initEtki(){
   host.innerHTML =
     '<div class="sec-h">Kamu & politika etki motoru</div>'
     + '<p class="sec-s">Ulusal ölçeğe projeksiyon ve "ne olurdu?" senaryoları — Türkiye\'nin 2053 net-sıfır ve 2030 NDC hedefleri, kurulmakta olan ulusal ETS ve AB ESPR / Dijital Ürün Pasaportu bağlamında. Her sayı varsayım+yöntem+kaynak ile.</p>'
-    + '<div class="lgrid"><div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:6px">Senaryo</div><div id="et-sliders"></div></div>'
-    + '<div class="card" style="padding:16px"><div id="et-out"></div></div></div>'
-    + '<div class="lgrid" style="margin-top:16px"><div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:6px">Atık önleme (kaskad)</div><div id="et-wp" class="spin">…</div></div>'
-    + '<div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:6px">CO₂/su/enerji (kg başına tasarruf)</div><div id="et-cmp" class="spin">…</div></div></div>'
-    + '<div class="lgrid" style="margin-top:16px"><div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:6px">Birim ekonomisi & gelir modeli</div><div id="et-econ" class="spin">…</div></div>'
-    + '<div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:6px">Bölgesel fire yoğunluğu (ısı)</div><div id="et-heat" class="spin">…</div></div></div>';
+    + '<div class="lgrid"><div class="card pad"><div class="card-t">Senaryo</div><div id="et-sliders"></div></div>'
+    + '<div class="card pad"><div id="et-out"></div></div></div>'
+    + '<div class="lgrid" style="margin-top:20px"><div class="card pad"><div class="card-t">Atık önleme (kaskad)</div><div id="et-wp" class="spin">…</div></div>'
+    + '<div class="card pad"><div class="card-t">CO₂/su/enerji (kg başına tasarruf)</div><div id="et-cmp" class="spin">…</div></div></div>'
+    + '<div class="lgrid" style="margin-top:20px"><div class="card pad"><div class="card-t">Birim ekonomisi & gelir modeli</div><div id="et-econ" class="spin">…</div></div>'
+    + '<div class="card pad"><div class="card-t">Bölgesel fire yoğunluğu (ısı)</div><div id="et-heat" class="spin">…</div></div></div>';
   const S={participation_pct:20,carbon_price_tl_per_ton:1000,new_facilities:2};
   const meta={participation_pct:['Katılım oranı %',0,100,1],carbon_price_tl_per_ton:['Karbon fiyatı (TL/ton)',0,3000,100],new_facilities:['Yeni tesis',0,20,1]};
   document.getElementById('et-sliders').innerHTML = Object.keys(S).map(k=>
@@ -1095,11 +1198,11 @@ async function initEtki(){
     const mx=w.total_fire_t||1;
     document.getElementById('et-wp').innerHTML =
       '<div class="sec-s" style="margin:0 0 3px">Sıfır atık ilerlemesi (depolamadan sapma)</div>'
-      + hbar('Sapma',w.landfill_diversion_rate_pct,100,'%','var(--accent2)')
+      + hbar('Sapma',w.landfill_diversion_rate_pct,100,'%','var(--verified)')
       + '<div class="sec-s" style="margin:10px 0 3px">Rota kırılımı</div>'
-      + hbar('Tekstil geri kazanım',w.recycled_textile_t,mx,' ton','var(--accent2)')
-      + hbar('Downcycling',w.downcycled_t,mx,' ton','#5bbf9a')
-      + hbar('Enerji geri kazanım',w.energy_recovery_t,mx,' ton','#f0a35a')
+      + hbar('Tekstil geri kazanım',w.recycled_textile_t,mx,' ton','var(--verified)')
+      + hbar('Downcycling',w.downcycled_t,mx,' ton','var(--c1)')
+      + hbar('Enerji geri kazanım',w.energy_recovery_t,mx,' ton','var(--warn)')
       + `<p class="sec-s" style="margin:8px 0 0">Çöpe giden ~0 — kaskad her fireyi bir rotaya yönlendirir.</p>`;
   }).catch(()=>{});
   apiGet('/impact/comparison').then(cmp=>{
@@ -1131,30 +1234,42 @@ async function initMense(){
   const host=document.getElementById('mense-root');
   if(!API_LIVE) return needBackend(host,'Menşe & Güven');
   host.innerHTML =
-    '<div class="sec-h">Menşe zinciri & güven</div>'
-    + '<p class="sec-s">Her pasaportun değişmez SHA-256 olay zinciri, QR/NFC ile açılan herkese açık sayfası ve GRS ruhunda menşe belgesi.</p>'
-    + '<div class="card" style="padding:16px;margin-bottom:14px"><label class="sec-s" style="margin:0 0 6px;display:block">Pasaport</label>'
-    + '<select id="me-sel" aria-label="Pasaport seçimi" style="width:260px;max-width:100%"></select></div>'
-    + '<div class="lgrid"><div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:8px" id="me-h">Menşe zaman tüneli</div><div id="me-tl" class="spin">…</div></div>'
-    + '<div class="card" style="padding:16px;text-align:center"><div id="me-qr"></div><div id="me-links" style="margin-top:10px"></div></div></div>';
+    '<div class="hero" style="padding-top:8px"><div><div class="eyebrow">Menşe zinciri</div>'
+    + '<h2 style="font-size:clamp(2rem,3.4vw,3rem);max-width:none">Kurcalanamayan menşe</h2>'
+    + '<p class="lead">Her pasaportun değişmez SHA-256 olay zinciri vardır: her halka bir öncekinin hash’ini taşır. QR/NFC herkese açık pasaport sayfasını açar; GRS ruhunda menşe belgesi ve AB-DPP JSON-LD tek tıkla üretilir.</p></div>'
+    + '<div class="hero-side"><span class="badge-demo">Demo verisi</span></div></div>'
+    + '<div class="card pad" style="margin:24px 0 20px"><div class="row" style="gap:16px;align-items:flex-end"><div style="flex:1;min-width:260px">'
+    + '<label class="fld" for="me-sel">Pasaport</label><select id="me-sel"></select></div><div id="me-links" class="row" style="gap:10px"></div></div></div>'
+    + '<div class="lgrid"><div id="me-pp"></div>'
+    + '<div class="card pad"><div class="card-t" id="me-h">Menşe zaman tüneli</div><div id="me-tl" class="spin">…</div></div></div>';
   const ps = await apiGet('/passports?limit=40').catch(()=>[]);
   const sel=document.getElementById('me-sel');
-  sel.innerHTML = ps.map(p=>`<option value="${p.code}">${p.code} · ${escH(p.kumas)} · ${p.miktar_kg} kg</option>`).join('');
+  sel.innerHTML = ps.map(p=>`<option value="${escH(p.code)}">${escH(p.code)} · ${escH(p.kumas)} · ${fmt(p.miktar_kg)} kg</option>`).join('');
   const load = async ()=>{
-    const code=sel.value;
-    try{ const pv=await apiGet(`/trust/${code}/provenance`);
-      const ok=pv.verification.valid;
-      document.getElementById('me-h').innerHTML = `Menşe zaman tüneli — ${code} `
-        + (ok?'<span class="tag ok">✓ zincir doğrulandı</span>':'<span class="tag warn">✗ bozuk</span>');
-      document.getElementById('me-tl').innerHTML =
-        '<ul class="ptl">'+pv.timeline.map(e=>`<li><div class="ev">${escH(e.label)}</div><div class="hh">#${e.seq} · ${escH(e.hash.slice(0,20))}…</div></li>`).join('')+'</ul>';
-    }catch(e){ document.getElementById('me-tl').innerHTML='<span class="spin">Alınamadı</span>'; }
-    document.getElementById('me-qr').innerHTML =
-      `<img src="${API_BASE}/passports/${code}/qr.svg" alt="QR" width="150" height="150" style="background:#fff;border-radius:12px;padding:8px">`;
+    const code=sel.value; if(!code) return;
+    const qr = `${API_BASE}/passports/${encodeURIComponent(code)}/qr.svg`;
     document.getElementById('me-links').innerHTML =
-      `<a class="btn" href="${API_BASE}/public/dmp/${code}" target="_blank" rel="noopener" style="text-decoration:none">Açık DMP sayfası ↗</a> `
-      + `<a href="${API_BASE}/trust/${code}/grs.pdf" target="_blank" rel="noopener">GRS PDF</a> · `
-      + `<a href="${API_BASE}/passports/${code}/dpp.jsonld" target="_blank" rel="noopener">DPP JSON-LD</a>`;
+      `<a class="btn" href="${API_BASE}/public/dmp/${encodeURIComponent(code)}" target="_blank" rel="noopener">${icon('link',16)} Açık pasaport sayfası</a>`
+      + `<a class="btn ghost" href="${API_BASE}/trust/${encodeURIComponent(code)}/grs.pdf" target="_blank" rel="noopener">${icon('file',16)} GRS PDF</a>`
+      + `<a class="btn ghost" href="${API_BASE}/passports/${encodeURIComponent(code)}/dpp.jsonld" target="_blank" rel="noopener">DPP JSON-LD</a>`;
+    try{ const pv=await apiGet(`/trust/${encodeURIComponent(code)}/provenance`);
+      const ok=pv.verification.valid, tl=pv.timeline||[];
+      const pp=pv.passport, last=tl.length?tl[tl.length-1].hash:'';
+      document.getElementById('me-pp').innerHTML = passportHTML(
+        {id:code, sehir:pp.sehir, kumas:pp.kumas, pamuk:pp.pamuk, polyester:pp.polyester, elastan:pp.elastan,
+         gramaj:pp.gramaj, kalite:pp.kalite, miktar_kg:pp.miktar_kg, dogrulanmis:pp.dogrulanmis},
+        {code, qr, fp:last, extra:`<div class="pp-f"><div class="l">Durum</div><div class="d">${escH(pp.status||'—')}</div></div>`});
+      document.getElementById('me-h').innerHTML = `<span>Menşe zaman tüneli</span><span class="tag">${tl.length} halka</span>`;
+      const step = 0.32;
+      document.getElementById('me-tl').innerHTML =
+        '<ol class="chain">'+tl.map((e,i)=>`<li style="animation-delay:${(i*step).toFixed(2)}s"><span class="node"></span>`
+          +`<div><div class="ev">${escH(e.label)}</div>${e.created_at?`<div class="ts">${escH(fmtDate(e.created_at))}</div>`:''}</div>`
+          +`<div class="hh">#${e.seq} · ${escH(e.hash.slice(0,6))}…${escH(e.hash.slice(-4))}</div></li>`).join('')+'</ol>'
+        + `<div class="chain-ok${ok?'':' bad'}" style="animation-delay:${(tl.length*step+.15).toFixed(2)}s">`
+        + `<b>${ok?'✓ Zincir sağlam — '+tl.length+' / '+tl.length+' halka doğrulandı':'✗ Zincir bozuk — kurcalama tespit edildi'}</b>`
+        + `<span class="mono small muted">SHA-256</span></div>`;
+      document.getElementById('me-tl').classList.remove('spin');
+    }catch(e){ document.getElementById('me-tl').innerHTML='<span class="spin">Alınamadı</span>'; }
   };
   sel.onchange=load; load();
 }
@@ -1208,12 +1323,12 @@ async function initGoruntu(){
     + 'analiz edilir; <b>gerçek bir evrişimli sinir ağı (MobileNet)</b> tarayıcıda çalışır (sunucu inference yok) ve '
     + 'lif ailesini few-shot referansla tahmin eder. Özel donanım gerekmez.</p>'
     + '<div id="gz-status" class="cop" style="margin-bottom:12px">TF.js + MobileNet yükleniyor…</div>'
-    + '<div class="lgrid"><div class="card" style="padding:16px">'
+    + '<div class="lgrid"><div class="card pad">'
     + '<div class="sec-s" style="margin:0 0 8px">Örnek doku seç <b>(sentetik dokular · kavram kanıtı)</b> ya da kendi fotoğrafını yükle</div>'
     + '<div id="gz-samples" style="display:flex;gap:10px;flex-wrap:wrap"></div>'
     + '<div style="margin-top:12px"><input type="file" id="gz-file" accept="image/*" aria-label="Kumaş fotoğrafı yükle"></div>'
-    + '<canvas id="gz-canvas" width="180" height="180" style="margin-top:12px;border-radius:10px;border:1px solid #e2ece7;max-width:100%"></canvas></div>'
-    + '<div class="card" style="padding:16px"><div style="font-weight:700;color:var(--orta);margin-bottom:8px">Analiz sonucu</div>'
+    + '<canvas id="gz-canvas" width="180" height="180" style="margin-top:12px;border-radius:12px;border:1px solid var(--line);max-width:100%"></canvas></div>'
+    + '<div class="card pad"><div class="card-t">Analiz sonucu</div>'
     + '<div id="gz-out"><span class="sec-s">Bir örnek seç ya da fotoğraf yükle.</span></div></div></div>';
   const st=document.getElementById('gz-status');
   try{
@@ -1229,9 +1344,9 @@ async function initGoruntu(){
         drawSwatch(cc, k, 0); const e0=embed(c);
         drawSwatch(cc, k, 5); const e1=embed(c);
         _refEmb[k]=tf.keep(tf.tidy(()=>e0.add(e1).div(2))); e0.dispose(); e1.dispose(); } }
-    st.innerHTML='<b style="color:#245a44">● Hazır</b> — gerçek CNN (MobileNet, ~2 MB) tarayıcıda çalışıyor; '
+    st.innerHTML='<b style="color:var(--verified)">● Hazır</b> — gerçek CNN (MobileNet, ~2 MB) tarayıcıda çalışıyor; '
       +'sunucu yalnız modeli servis etti, çıkarım tarayıcıda. Few-shot: 3 referans doku (kavram kanıtı).';
-  }catch(e){ st.innerHTML='<b style="color:#b4432f">Model yüklenemedi</b> — backend /vendor erişilebilir mi? '+escH(''+e); return; }
+  }catch(e){ st.innerHTML='<b style="color:var(--danger)">Model yüklenemedi</b> — backend /vendor erişilebilir mi? '+escH(''+e); return; }
 
   const cv=document.getElementById('gz-canvas'), cx=cv.getContext('2d');
   async function analyze(){
@@ -1256,13 +1371,13 @@ async function initGoruntu(){
     const kont = s.contamination>0.06;
     const renk=colorName(s.r,s.g,s.b);
     out.innerHTML =
-      `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="width:26px;height:26px;border-radius:6px;border:1px solid #ccc;background:rgb(${s.r},${s.g},${s.b})"></span>`
+      `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span style="width:26px;height:26px;border-radius:6px;border:1px solid var(--line-2);background:rgb(${s.r},${s.g},${s.b})"></span>`
       +`<b class="bigstat" style="font-size:20px">${escH(kumas)}</b><span class="tag ${conf>50?'ok':'warn'}" style="padding:1px 7px">CNN benzerlik %${conf}</span></div>`
       +`<table class="mini"><tr><th>Renk</th><td>${renk} (rgb ${s.r},${s.g},${s.b})</td></tr>`
       +`<tr><th>Lif ailesi (CNN)</th><td>${escH(best)} <span class="sec-s">· tür şablonu (ölçüm değil; DMP'de düzenlenir)</span></td></tr>`
       +`<tr><th>CNN benzerlik (kosinüs)</th><td>${simList}</td></tr>`
       +`<tr><th>Doku</th><td>${s.texture>26?'kaba/dokulu':'düz'} (${s.texture.toFixed(0)})</td></tr>`
-      +`<tr><th>Kontaminasyon</th><td>${kont?'<b style="color:#b4432f">şüpheli (%'+(s.contamination*100).toFixed(1)+')</b>':'düşük (%'+(s.contamination*100).toFixed(1)+')'}</td></tr></table>`
+      +`<tr><th>Kontaminasyon</th><td>${kont?'<b style="color:var(--danger)">şüpheli (%'+(s.contamination*100).toFixed(1)+')</b>':'düşük (%'+(s.contamination*100).toFixed(1)+')'}</td></tr></table>`
       +`<button class="btn" id="gz-aktar" style="margin-top:12px">Bu tahmini DMP formuna aktar →</button>`
       +`<p class="sec-s" style="margin:8px 0 0">Renk/doku/kontaminasyon istemci-taraflı görüntü analizidir; lif ailesi MobileNet gömme benzerliğiyle (few-shot) tahmin edilir. Üretimde gerçek pilot foto setiyle eğitilir.</p>`;
     document.getElementById('gz-aktar').onclick=()=>{
@@ -1278,7 +1393,7 @@ async function initGoruntu(){
     c.style.cssText='border-radius:8px;cursor:pointer;border:2px solid transparent';
     c.title=k; c.tabIndex=0; c.setAttribute('role','button'); c.setAttribute('aria-label', k+' örnek dokusunu analiz et');
     drawSwatch(c.getContext('2d'),k);
-    const sec=()=>{ box.querySelectorAll('canvas').forEach(x=>x.style.borderColor='transparent'); c.style.borderColor='#3ee6a0';
+    const sec=()=>{ box.querySelectorAll('canvas').forEach(x=>x.style.borderColor='transparent'); c.style.borderColor='var(--accent)';
       cx.clearRect(0,0,cv.width,cv.height); drawSwatch(cx, k); analyze(); };  // referansla aynı çözünürlükte üret
     c.onclick=sec; c.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); sec(); } };
     box.appendChild(c); });
@@ -1324,6 +1439,9 @@ document.querySelectorAll('.panel').forEach(p=>{ p.setAttribute('role','tabpanel
 document.getElementById('ent-yenile').onclick = ()=>{ entIdx++; renderEntegrasyon(); };
 document.getElementById('ent-gonder').onclick = entGonder;
 document.querySelectorAll('[data-si]').forEach(e=> e.innerHTML = icon(e.dataset.si, 18));
+document.querySelectorAll('[data-si-big]').forEach(e=> e.innerHTML = icon(e.dataset.siBig, 30));
+applyTheme(QS.theme || pref('reloop_theme') || 'dark');
+{ const tb = document.getElementById('theme-btn'); if (tb) tb.onclick = toggleTheme; }
 
 /* ---------------- Persona (Firma / Kamu) — iki taraf ayrı görünüm ---------------- */
 let curPersona = 'firma';
@@ -1363,11 +1481,11 @@ const WASTE_STREAMS = [
     WASTE_STREAMS.map(w=> w.durum==='aktif'
       ? `<span class="wtag on">${icon('check',13)} ${escH(w.ad)} · aktif pilot</span>`
       : `<span class="wtag" aria-disabled="true">${escH(w.ad)}</span>`).join('') +
-    '<span class="wnote">sonraki faz — mimari atık türünden bağımsız</span>';
+    '<span class="wnote"><span class="badge-planned">Planlanan</span> sonraki faz · mimari atık türünden bağımsız</span>';
 })();
 
-setPersona('firma');   // firma görünümü + tab filtresi
-activate('genel');     // açılışta Genel Bakış'ı çiz
+setPersona(QS.persona === 'kamu' ? 'kamu' : 'firma');   // firma görünümü + tab filtresi
+activate(QS.tab && document.getElementById('tab-'+QS.tab) && HAS_DOM ? QS.tab : (curPersona==='kamu' ? 'dashboard' : 'genel'));
 
 /* ---------------- Canlı API köprüsü (opsiyonel, sahne-güvenli) ----------------
    Gerçek FastAPI+DB backend'i AÇIKSA arayüz onu algılar ve "🟢 Canlı API" gösterir;
@@ -1379,9 +1497,8 @@ if (typeof document!=='undefined' && typeof fetch==='function'
   const base = API_BASE;
   const pill = document.getElementById('api-pill');
   const txt  = pill ? pill.querySelector('.apitxt') : null;
-  const setPill = (s, live)=>{ if(pill){ pill.classList.toggle('live', !!live);
-    pill.style.borderColor = live ? '#3ee6a0' : '';
-    const dot = pill.querySelector('.dot'); if(dot) dot.style.background = live ? '' : '#9aa8a2'; }
+  const setPill = (s, live)=>{ if(pill) pill.classList.toggle('live', !!live);
+    if(HAS_DOM && document.body) document.body.classList.toggle('api-live', !!live);
     if(txt) txt.textContent = s; };
   async function jget(path, ms){
     const ac = new AbortController(); const to = setTimeout(()=>ac.abort(), ms||1800);
@@ -1392,19 +1509,14 @@ if (typeof document!=='undefined' && typeof fetch==='function'
   function systemCard(root, dash){
     const host = document.getElementById('tab-genel'); if(!host) return;
     if(document.getElementById('reloop-syscard')) return;
-    const counts = dash ? (dash.batches+' DMP · '+dash.demands+' talep · '+dash.matched
-                  +' eşleşme · '+dash.routed_tonnes+' ton yönlendirildi') : '—';
+    const counts = dash ? (fmt(dash.batches)+' DMP · '+fmt(dash.demands)+' talep · '+fmt(dash.matched)
+                  +' eşleşme · '+fmt(dash.routed_tonnes,1)+' ton yönlendirildi') : '—';
     const el = document.createElement('div');
-    el.id = 'reloop-syscard';
-    el.style.cssText = 'margin:0 0 16px;padding:14px 16px;border:1px solid #3ee6a0;'
-      +'border-radius:12px;background:#0e2a20;color:#eafff5;font-size:13px;line-height:1.55';
-    el.innerHTML = '<b style="color:#3ee6a0">● Canlı backend</b> — FastAPI + kalıcı veritabanı '
-      + '(motor <code>reloop.py</code>). <b>'+counts+'</b> · '
-      + '<code>'+((dash&&dash.dataset)||'?')+'</code> demo verisi (sentetik/yarı-gerçek). '
-      + '<a href="'+base+'/docs" target="_blank" rel="noopener" style="color:#3ee6a0;font-weight:600">'
-      + 'Swagger ↗</a>'
-      + ' &nbsp;·&nbsp; <a href="'+base+'/public/dmp/P0117" target="_blank" rel="noopener" '
-      + 'style="color:#3ee6a0;font-weight:600">Örnek menşe pasaportu ↗</a>';
+    el.id = 'reloop-syscard'; el.className = 'syscard';
+    el.innerHTML = '<b class="live">● Canlı backend</b><span>FastAPI + kalıcı veritabanı · motor <code>reloop.py</code></span>'
+      + '<span class="mono small">'+counts+'</span>'
+      + '<span style="margin-left:auto;display:flex;gap:14px"><a href="'+base+'/docs" target="_blank" rel="noopener">Swagger ↗</a>'
+      + '<a href="'+base+'/public/dmp/P0117" target="_blank" rel="noopener">Örnek pasaport ↗</a></span>';
     host.insertBefore(el, host.firstChild);
   }
   (async function probe(){
