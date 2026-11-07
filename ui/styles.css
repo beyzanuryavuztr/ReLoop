@@ -34,7 +34,7 @@
   --surface:#FFFFFF; --surface-2:#F3F1EC; --surface-3:#EAE7E0; --overlay:rgba(247,246,242,.82);
   --ink:#0E0F11; --ink-2:#34373C; --muted:#5E636A; --faint:#9A9EA5;
   --line:#E3E0D8; --line-2:#D2CEC4;
-  --accent:#B45309; --accent-2:#D97706; --accent-ink:#FFFFFF; --accent-soft:rgba(180,83,9,.09); --accent-line:rgba(180,83,9,.38);
+  --accent:#A14A06; --accent-2:#C2620A; --accent-ink:#FFFFFF; --accent-soft:rgba(180,83,9,.09); --accent-line:rgba(180,83,9,.38);
   --verified:#0B7A50; --verified-soft:rgba(11,122,80,.09); --verified-line:rgba(11,122,80,.32);
   --warn:#B4500C; --warn-soft:rgba(194,80,12,.09); --warn-line:rgba(194,80,12,.32);
   --danger:#C0262D; --danger-soft:rgba(192,38,45,.08); --danger-line:rgba(192,38,45,.32);
@@ -48,6 +48,9 @@
 }
 
 *{box-sizing:border-box}
+/* Dil uygulanana kadar ham (TR) metni gösterme; JS çalışmasa bile 1,2 sn'de görünür olur */
+html.i18n-pending body{opacity:0;animation:i18nReveal 0s linear 1.2s forwards}
+@keyframes i18nReveal{to{opacity:1}}
 html{font-size:16px;-webkit-text-size-adjust:100%}
 html,body{margin:0}
 body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;font-size:1rem;
@@ -152,7 +155,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
 .spin{color:var(--muted);font-size:.88rem;padding:14px 0}
 .notebar{background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius-sm);
   padding:12px 14px;font-size:.85rem;color:var(--ink-2);line-height:1.55}
-.cop{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;color:var(--ink-2);font-size:.88rem;line-height:1.6;margin-top:14px}
+.callout{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;color:var(--ink-2);font-size:.88rem;line-height:1.6;margin-top:14px}
 
 /* ---------- Tags & badges ---------- */
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:999px;

@@ -117,6 +117,8 @@ def certificate(tx_code: str, request: Request, db: Session = Depends(get_db)):
     co2_hi = qty * IC.COEFF["co2_ecoinvent_kg_per_kg"]
     water = qty * IC.COEFF["water_l_per_kg"]
     n = (lambda x: PK.num(x, lang))
+    fabric = {"suprem": T("süprem", "single jersey"), "gabardin": T("gabardin", "gabardine"),
+              "polar": T("polar", "fleece")}.get(b.kumas, b.kumas)
     route_label = route.get("label", "Tekstilden tekstile")
     if lang == "en":
         route_label = tr_en(route_label)
@@ -129,8 +131,8 @@ def certificate(tx_code: str, request: Request, db: Session = Depends(get_db)):
     elems = [
         Paragraph(T("KARBON TASARRUF SERTİFİKASI", "CARBON SAVINGS CERTIFICATE"), S["eyebrow"]),
         Paragraph(T(f"{n(co2_lo)} kg CO₂e önlendi", f"{n(co2_lo)} kg CO₂e avoided"), S["title"]),
-        Paragraph(T(f"İşlem <b>{tx.code}</b> · Pasaport <b>{b.code}</b> ({b.kumas}, {n(qty)} kg geri kazanılan lif)",
-                    f"Transaction <b>{tx.code}</b> · Passport <b>{b.code}</b> ({b.kumas}, {n(qty)} kg of recovered fibre)"),
+        Paragraph(T(f"İşlem <b>{tx.code}</b> · Pasaport <b>{b.code}</b> ({fabric}, {n(qty)} kg geri kazanılan lif)",
+                    f"Transaction <b>{tx.code}</b> · Passport <b>{b.code}</b> ({fabric}, {n(qty)} kg of recovered fibre)"),
                   S["sub"]),
         Spacer(1, 8 * mm),
     ]

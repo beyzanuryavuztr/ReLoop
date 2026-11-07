@@ -187,7 +187,9 @@ def grs_pdf(code: str, request: Request, db: Session = Depends(get_db)):
         Paragraph(T("GRS ruhunda, denetlenebilir menşe kaydı", "An auditable provenance record in the spirit of GRS"), S["sub"]),
         Spacer(1, 7 * mm),
     ]
-    info = [[T("Kumaş", "Fabric"), b.kumas],
+    fabric = {"suprem": T("süprem", "single jersey"), "gabardin": T("gabardin", "gabardine"),
+              "polar": T("polar", "fleece")}.get(b.kumas, b.kumas)
+    info = [[T("Kumaş", "Fabric"), fabric],
             [T("Lif", "Fibre"), f"{pc(b.pamuk)} {T('pamuk', 'cotton')} · {pc(b.polyester)} polyester · {pc(b.elastan)} {T('elastan', 'elastane')}"],
             [T("Gramaj", "Weight"), f"{b.gramaj} g/m²"], [T("Kalite", "Grade"), b.kalite],
             [T("Miktar", "Quantity"), f"{PK.num(b.miktar_kg, lang)} kg"],

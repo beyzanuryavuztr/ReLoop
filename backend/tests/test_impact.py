@@ -58,6 +58,10 @@ def test_carbon_certificate_pdf(client):
     assert r.status_code == 200
     assert r.headers["content-type"] == "application/pdf"
     assert r.content[:5] == b"%PDF-"
+    # Türkçe karakterli gömülü font, normal + yarı kalın ağırlık
+    assert b"InterTight-Regular" in r.content and b"InterTight-SemiBold" in r.content
+    en = client.get(f"/impact/certificate/{tx}.pdf?lang=en")
+    assert en.status_code == 200 and "certificate_" in en.headers["content-disposition"]
 
 
 def test_tabs_compliance_and_formalization(client):

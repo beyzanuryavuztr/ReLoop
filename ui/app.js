@@ -1179,7 +1179,7 @@ async function initFiyat(){
     + `<div class="sld"><label for="fc-mik">${t('why.qty')}</label><input id="fc-mik" type="range" min="100" max="2000" step="50" value="800"><span class="sv" id="fcv-mik">800</span></div>`
     + `<div class="row" style="gap:16px;margin:10px 0"><label class="row small" style="gap:8px">${t('dmp.grade')} <select id="fc-kal" style="width:auto"><option>A</option><option selected>B</option><option>C</option></select></label>`
     + `<label class="row small" style="gap:8px;cursor:pointer"><input id="fc-dog" type="checkbox"> ${t('w.verified')}</label></div>`
-    + '<div id="fc-out" class="cop" style="margin-top:8px">…</div>'
+    + '<div id="fc-out" class="callout" style="margin-top:8px">…</div>'
     + (model&&model.ok?`<p class="sec-s" style="margin:10px 0 0">${t('pr.model', {r2: model.r2, n: model.n})} ${escH(model.note)}</p>`:'');
   const calc = debounce(async ()=>{
     const g=id=>document.getElementById(id);
@@ -1225,7 +1225,7 @@ async function initEtki(){
         + `<tr><th>${t('im.recovered')}</th><td>${fmt(r.recovered_t)} ${t('u.tonnes')}</td></tr>`
         + `<tr><th>${t('im.matValue')}</th><td>${fmt(r.material_value_tl)} ${cur()}</td></tr>`
         + `<tr><th>${t('im.credit')}</th><td>${fmt(r.carbon_credit_value_tl)} ${cur()}</td></tr></table>`
-        + `<div class="cop">${escH(r.climate_framing)}</div>`;
+        + `<div class="callout">${escH(r.climate_framing)}</div>`;
     }catch(e){ document.getElementById('et-out').textContent=t('w.calcFail'); }
   },160);
   host.querySelectorAll('input[data-s]').forEach(inp=> inp.oninput=()=>{
@@ -1361,7 +1361,7 @@ async function initGoruntu(){
     + '<h2 style="font-size:clamp(2rem,3.4vw,3rem);max-width:none">'+t('gz.title')+'</h2>'
     + '<p class="lead">'+t('gz.lead')+'</p></div>'
     + '<div class="hero-side"><span class="badge-live">'+t('badge.live')+'</span><span class="badge-planned">'+t('gz.poc')+'</span></div></div>'
-    + '<div id="gz-status" class="cop" style="margin:24px 0 20px">'+t('gz.loading')+'</div>'
+    + '<div id="gz-status" class="callout" style="margin:24px 0 20px">'+t('gz.loading')+'</div>'
     + '<div class="lgrid"><div class="card pad">'
     + '<div class="sec-s" style="margin:0 0 10px">'+t('gz.pick')+'</div>'
     + '<div id="gz-samples" style="display:flex;gap:10px;flex-wrap:wrap"></div>'
@@ -1523,6 +1523,7 @@ let apiDb = null;   // canlı backend etiketi (dil değişince yeniden yazılır
 function applyStatic(){
   if (!HAS_DOM) return;
   document.documentElement.setAttribute('lang', LANG);
+  document.documentElement.classList.remove('i18n-pending');
   document.querySelectorAll('[data-i18n]').forEach(e=>{ e.textContent = t(e.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach(e=>{ e.innerHTML = t(e.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(e=>{ e.setAttribute('placeholder', t(e.dataset.i18nPh)); });

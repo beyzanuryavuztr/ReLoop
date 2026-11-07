@@ -498,5 +498,9 @@
   "sys.sample": "Örnek pasaport",
   "foot.l1": "Tekstil firesi için Dijital Malzeme Pasaportu, açıklanabilir eşleştirme ve kamu raporlaması",
   "foot.l2": "© 2026 ReLoop · Sentetik demo verisiyle çalışır · UÇBS/TABS iletimi örnek akışla gösterilir",
-  "_data": {}
+  "_data": {
+    "listed": "pazarda",
+    "matched": "eşleşti",
+    "sold": "satıldı"
+  }
 }
