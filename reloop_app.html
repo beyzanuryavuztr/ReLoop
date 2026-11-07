@@ -1676,7 +1676,9 @@ function initDMP(){
   g('d-sehir').innerHTML = Object.keys(RELOOP.sehirler).map(c=>`<option value="${escH(c)}">${escH(c)}</option>`).join('');
   g('d-kumas').innerHTML = C.kumaslar.map(k=>`<option value="${escH(k)}">${escH(kumasAd(k))}</option>`).join('');
   g('d-kalite').innerHTML = ['A','B','C'].map(k=>`<option>${k}</option>`).join('');
+  // Açılış değeri: Bursa pilotu (listede ilk sıradaki İstanbul pazarda eşleşme vermiyor)
   if (vS && RELOOP.sehirler[vS]) g('d-sehir').value = vS;
+  else if (RELOOP.sehirler['Bursa']) g('d-sehir').value = 'Bursa';
   if (vK && C.kumaslar.includes(vK)) g('d-kumas').value = vK;
   if (vQ) g('d-kalite').value = vQ;
   if (!initDMP._bound){   // dil değişince yeniden çizilir ama dinleyiciler bir kez bağlanır

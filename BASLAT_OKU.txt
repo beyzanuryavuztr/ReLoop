@@ -42,6 +42,17 @@ bilgisayarınızda, http://127.0.0.1 üzerinde çalışır.
 
 
 ────────────────────────────────────────────────────────────────────────
+  STANT MODU (ziyaretçi telefonu QR'ı okutsun)
+────────────────────────────────────────────────────────────────────────
+1) Bilgisayarı ve telefonları AYNI Wi-Fi'a bağlayın (telefon hotspot'u da olur).
+2) Windows: baslat_stant_windows.bat  ·  Mac: baslat_stant_mac.command  → çift tık.
+3) Pencerede "QR adresi: http://192.168.x.x:8000" yazar; QR kodları bu adresi taşır.
+4) Güvenlik duvarı sorarsa "Özel ağlar" için İZİN VERİN.
+5) Sunum: sağ üstteki "Sunum" düğmesi (tam ekran, ← → ile sekmeler, Esc çıkış).
+   "↻" düğmesi demoyu örnek duruma döndürür (yalnız bu bilgisayardan).
+
+
+────────────────────────────────────────────────────────────────────────
   SIK SORULANLAR
 ────────────────────────────────────────────────────────────────────────
 • "Backend'e bağlanın" yazısı görüyorum:

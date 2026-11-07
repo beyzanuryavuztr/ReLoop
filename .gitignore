@@ -22,6 +22,8 @@ dashboard.html
 # Rapor/demo dönemi üretilen görseller (sistem çalışması için gerekli değil; figures.py yeniden üretir)
 figures/
 screenshots/
+# README görselleri izlenir
+!docs/screenshots/
 
 # NOT: backend/vendor/ (TF.js + MobileNet) BİLİNÇLİ olarak izlenir —
 # Görüntü Zekâsı'nın offline çalışması için gerekli (CDN yok).

@@ -119,7 +119,7 @@ def public_dmp(code: str, request: Request, db: Session = Depends(get_db)):
     ok = v["valid"]
     seal = (f"<div class='seal ok' style='animation-delay:{len(events) * 0.22 + .1:.2f}s'>✓ "
             + T(f"Zincir sağlam — {len(events)} / {len(events)} halka doğrulandı",
-                f"Chain intact — {len(events)} of {len(events)} links verified") + "</div>") if ok else            ("<div class='seal bad'>✗ " + T("Zincir bozuk — kurcalama tespit edildi",
+                f"Chain intact — {len(events)} of {len(events)} link{'' if len(events) == 1 else 's'} verified") + "</div>") if ok else            ("<div class='seal bad'>✗ " + T("Zincir bozuk — kurcalama tespit edildi",
                                              "Chain broken — tampering detected") + "</div>")
     fabric = {"suprem": T("süprem", "single jersey"), "gabardin": T("gabardin", "gabardine"),
               "polar": T("polar", "fleece")}.get(b.kumas, b.kumas)
@@ -143,7 +143,7 @@ def public_dmp(code: str, request: Request, db: Session = Depends(get_db)):
         "T_COMP": T("Lif kompozisyonu", "Fibre composition"), "BAR": bar, "LEG": leg,
         "T_EWC": T("Atık kodu", "EWC waste code"), "EWC": html.escape(b.waste_code),
         "T_CHAIN": T("Menşe zinciri", "Chain of custody"),
-        "T_LINKS": T(f"{len(events)} halka · SHA-256", f"{len(events)} links · SHA-256"),
+        "T_LINKS": T(f"{len(events)} halka · SHA-256", f"{len(events)} link{'' if len(events) == 1 else 's'} · SHA-256"),
         "STEPS": steps, "SEAL": seal,
         "QR": f"/passports/{html.escape(b.code)}/qr.svg",
         "T_SHARE": T("Bu pasaportu paylaş ya da bir NFC etiketine yaz.", "Share this passport or write it to an NFC tag."),
@@ -206,8 +206,8 @@ def grs_pdf(code: str, request: Request, db: Session = Depends(get_db)):
     _, _, mono = PK.fonts()
     ts.add("FONTNAME", (2, 1), (3, -1), mono)
     t2.setStyle(ts)
-    verdict = (T("✓ Zincir bütünlüğü DOĞRULANDI", "✓ Chain integrity VERIFIED") if v["valid"]
-               else T("✗ Zincir bütünlüğü BOZUK", "✗ Chain integrity BROKEN"))
+    verdict = (T("Zincir bütünlüğü DOĞRULANDI", "Chain integrity VERIFIED") if v["valid"]
+               else T("Zincir bütünlüğü BOZUK", "Chain integrity BROKEN"))
     elems += [t2, Spacer(1, 6 * mm),
               Paragraph(f"{verdict} — " + T(f"{len(events)} olay, kök hash sabit.", f"{len(events)} events, root hash fixed."),
                         S["verdict_ok"] if v["valid"] else S["verdict_bad"]),
