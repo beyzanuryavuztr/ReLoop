@@ -12,7 +12,7 @@ function pref(k, v){
 
 // URL parametreleri (?theme=light&lang=en&tab=pazar&persona=kamu&present=1) — stant ve ekran görüntüsü için
 const QS = (function(){ const o={}; try{ if (typeof location!=='undefined' && typeof URLSearchParams==='function'){
-  const q=new URLSearchParams(location.search); for (const k of ['theme','lang','tab','persona','present']) { const v=q.get(k); if (v) o[k]=v; } } }catch(e){}
+  const q=new URLSearchParams(location.search); for (const k of ['theme','lang','tab','persona','present','tour']) { const v=q.get(k); if (v) o[k]=v; } } }catch(e){}
   return o; })();
 
 /* ---------------- Dil (TR/EN) — metinler i18n/*.json'dan gelir ----------------
@@ -1532,6 +1532,7 @@ function applyStatic(){
   document.title = t('meta.title');
   const tb = document.getElementById('theme-btn'); if (tb) tb.title = t('theme.toggle');
   setApiPill();
+  if (touring) tourBar();
 }
 function setLang(l, rerender){
   LANG = (l === 'tr') ? 'tr' : 'en';
@@ -1565,6 +1566,8 @@ function setPresent(on){
   presenting = !!on;
   if (!HAS_DOM) return;
   document.documentElement.classList.toggle('present', presenting);
+  if (!presenting && typeof stopTour === 'function') stopTour();
+  if (typeof armIdle === 'function') armIdle();
   const lbl = document.getElementById('present-lbl');
   if (lbl){ lbl.dataset.i18n = presenting ? 'present.exit' : 'present.btn'; lbl.textContent = t(lbl.dataset.i18n); }
   try{
@@ -1607,11 +1610,83 @@ async function resetDemo(){
   toast(server ? t('present.resetDone') : t('present.resetLocal'), 'ok');
 }
 
+/* ---------------- Otomatik tur (stant: kimse dokunmazken hikâyeyi anlatır) ----------------
+   Sunum modunda TOUR_IDLE ms hareketsizlikten sonra başlar (ya da T tuşu / ?tour=1).
+   Her durakta sayfa yavaşça kaydırılır; herhangi bir dokunuş/tuş kontrolü geri verir. */
+const TOUR_STEPS = [
+  {p:'firma', tab:'genel'}, {p:'firma', tab:'dmp'}, {p:'firma', tab:'pazar'},
+  {p:'firma', tab:'mense', live:true}, {p:'firma', tab:'mevzuat'}, {p:'firma', tab:'neden'},
+  {p:'kamu', tab:'dashboard'}, {p:'kamu', tab:'entegrasyon'}, {p:'kamu', tab:'etki', live:true},
+];
+const TOUR_DWELL = 14000, TOUR_IDLE = 45000;
+let touring = false, tourIdx = -1, tourTimer = null, idleTimer = null, scrollAnim = null;
+function tourBar(){
+  let b = document.getElementById('tour-bar');
+  if (!b){ b = el('div','tour-bar'); b.id='tour-bar'; b.setAttribute('role','status');
+    b.innerHTML = `<span class="tb-dot"></span><span class="tb-t"></span><span class="tb-h"></span><i class="tb-p"></i>`;
+    document.body.appendChild(b); }
+  b.querySelector('.tb-t').textContent = t('tour.on');
+  b.querySelector('.tb-h').textContent = t('tour.hint');
+  return b;
+}
+function slowScroll(){
+  cancelAnimationFrame(scrollAnim);
+  const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  const target = Math.min(max, innerHeight * 1.1), t0 = performance.now() + 3500, dur = TOUR_DWELL - 5500;
+  const step = now => { if (!touring) return; const k = Math.min(1, Math.max(0, (now - t0) / dur));
+    const e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2; scrollTo(0, target * e);
+    if (k < 1) scrollAnim = requestAnimationFrame(step); };
+  scrollAnim = requestAnimationFrame(step);
+}
+function tourNext(){
+  if (!touring) return;
+  const steps = TOUR_STEPS.filter(x => !x.live || API_LIVE);
+  tourIdx = (tourIdx + 1) % steps.length;
+  const st = steps[tourIdx];
+  if (curPersona !== st.p) setPersona(st.p);
+  rendered[st.tab] = false;            // her turda animasyonlar yeniden oynasın
+  activate(st.tab); scrollTo(0, 0); slowScroll();
+  const bar = tourBar(), pr = bar.querySelector('.tb-p');
+  pr.style.transition = 'none'; pr.style.transform = 'scaleX(0)'; void pr.offsetWidth;
+  pr.style.transition = `transform ${TOUR_DWELL}ms linear`; pr.style.transform = 'scaleX(1)';
+  clearTimeout(tourTimer); tourTimer = setTimeout(tourNext, TOUR_DWELL);
+}
+function startTour(){
+  if (!HAS_DOM || touring) return;
+  if (!presenting) setPresent(true);
+  touring = true; tourIdx = -1; document.documentElement.classList.add('touring');
+  tourBar(); tourNext();
+}
+function stopTour(){
+  if (!touring) return;
+  touring = false; clearTimeout(tourTimer); cancelAnimationFrame(scrollAnim);
+  document.documentElement.classList.remove('touring');
+  const b = document.getElementById('tour-bar'); if (b) b.remove();
+}
+function armIdle(){
+  clearTimeout(idleTimer);
+  if (presenting && !touring) idleTimer = setTimeout(startTour, TOUR_IDLE);
+}
+if (HAS_DOM){
+  const wake = e => {
+    if (touring){ stopTour(); if (e && e.type === 'keydown') e.stopImmediatePropagation(); }
+    armIdle();
+  };
+  ['pointerdown','wheel','touchstart'].forEach(ev => addEventListener(ev, wake, {passive:true, capture:true}));
+  addEventListener('keydown', e => {
+    if (presenting && !touring && (e.key === 't' || e.key === 'T') && !/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||'')){
+      e.preventDefault(); startTour(); return; }
+    wake(e);
+  }, true);
+}
+
 setLang(initialLang(), false);
 setPersona(QS.persona === 'kamu' ? 'kamu' : 'firma');   // firma görünümü + tab filtresi
 activate(QS.tab && HAS_DOM && document.getElementById('tab-'+QS.tab) ? QS.tab : (curPersona==='kamu' ? 'dashboard' : 'genel'));
 if (QS.present === '1' && HAS_DOM) { document.documentElement.classList.add('present'); presenting = true;
   const lbl = document.getElementById('present-lbl'); if (lbl){ lbl.dataset.i18n='present.exit'; lbl.textContent=t('present.exit'); } }
+if (QS.present === '1' && HAS_DOM) armIdle();
+if (QS.tour === '1' && HAS_DOM) setTimeout(startTour, 1200);
 
 /* ---------------- Canlı API köprüsü (opsiyonel, sahne-güvenli) ----------------
    Gerçek FastAPI+DB backend'i AÇIKSA arayüz onu algılar ve "Canlı API" gösterir;

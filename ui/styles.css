@@ -509,6 +509,16 @@ html.present .threads{display:block}
 html.present .present-hint{display:block}
 html.present .btn-present{background:var(--surface-3);color:var(--ink);border:1px solid var(--line-2)}
 
+/* ---------- Auto tour ---------- */
+.tour-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;
+  padding:9px 16px 11px;border-radius:999px;background:var(--overlay);border:1px solid var(--line-2);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);font-size:.8rem;color:var(--muted);box-shadow:var(--shadow);overflow:hidden;white-space:nowrap}
+.tour-bar .tb-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite;box-shadow:0 0 0 3px var(--accent-soft)}
+.tour-bar .tb-t{color:var(--ink);font-weight:650}
+.tour-bar .tb-p{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+html.touring .present-hint{display:none!important}
+html.touring{cursor:none}
+
 /* ---------- Focus & motion ---------- */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tab:focus-visible{outline-offset:-4px;border-radius:8px}
