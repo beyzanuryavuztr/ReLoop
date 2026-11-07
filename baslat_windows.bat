@@ -2,63 +2,86 @@
 REM ============================================================================
 REM  ReLoop - Windows BASLATICI  (CIFT TIKLA calisir; komut yazmak YOK)
 REM  Python bulur -> sanal ortam kurar -> bagimliliklari yukler ->
-REM  backend'i baslatir -> tarayicida arayuzu acar.
-REM  Adres: http://127.0.0.1:8000/app   Kapatmak icin bu pencereyi kapatin.
+REM  bos port bulur -> backend'i baslatir -> tarayicida arayuzu acar.
+REM  Kapatmak icin bu pencereyi kapatin.
+REM
+REM  NOT: %errorlevel% parantezli bloklarin ICINDE kullanilmaz (blok okunurken
+REM  bir kez acilir ve yanlis deger verir). Bu yuzden akis goto ile kuruldu.
 REM ============================================================================
 setlocal
 cd /d "%~dp0"
+REM Turkce Windows'ta pip/Python dosyalari cp1254 ile okumasin:
+set PYTHONUTF8=1
+set PYTHONIOENCODING=utf-8
 echo ReLoop klasoru: %CD%
 
-REM --- Python var mi? ---
+REM --- Python bul: py -> python -> python3 ---
+set PY=
 where py >nul 2>&1
-if %errorlevel%==0 (set PY=py) else (
-  where python >nul 2>&1
-  if %errorlevel%==0 (set PY=python) else (
-    echo.
-    echo   HATA: Python bulunamadi.
-    echo   Kur:  https://www.python.org/downloads/   ^(kurulumda "Add to PATH" isaretleyin^)
-    echo.
-    pause
-    exit /b 1
-  )
-)
-%PY% --version
+if not errorlevel 1 set PY=py
+if defined PY goto :py_ok
+where python >nul 2>&1
+if not errorlevel 1 set PY=python
+if defined PY goto :py_ok
+where python3 >nul 2>&1
+if not errorlevel 1 set PY=python3
+if defined PY goto :py_ok
+echo.
+echo   HATA: Python bulunamadi.
+echo   Kur:  https://www.python.org/downloads/   ^(kurulumda "Add Python to PATH" isaretleyin^)
+echo.
+pause
+exit /b 1
 
+:py_ok
+%PY% --version
 cd backend
 
 REM --- Sanal ortam (ilk acilista bir kez) ---
-if not exist ".venv" (
-  echo.
-  echo ^>^> Ilk kurulum: sanal ortam olusturuluyor ^(bir kez^)...
-  %PY% -m venv .venv
-)
-
+if exist ".venv\Scripts\python.exe" goto :venv_ok
+echo.
+echo ^>^> Ilk kurulum: sanal ortam olusturuluyor ^(bir kez^)...
+%PY% -m venv .venv
+if errorlevel 1 goto :venv_fail
+:venv_ok
 set VENV_PY=.venv\Scripts\python.exe
 
-REM --- Bagimliliklar ---
+REM --- Bagimliliklar (kurulu degilse yukle) ---
 "%VENV_PY%" -c "import fastapi, uvicorn, sqlalchemy, reportlab, qrcode, numpy" >nul 2>&1
-if not %errorlevel%==0 (
-  echo ^>^> Bagimliliklar yukleniyor ^(bir kez^)...
-  "%VENV_PY%" -m pip install --upgrade pip >nul 2>&1
-  "%VENV_PY%" -m pip install -r requirements.txt
-  if not %errorlevel%==0 (
-    echo.
-    echo   Bagimliliklar yuklenemedi ^(internet baglantisini kontrol edin^).
-    pause
-    exit /b 1
-  )
-)
+if not errorlevel 1 goto :deps_ok
+echo ^>^> Bagimliliklar yukleniyor ^(bir kez, ~1-2 dk^)...
+"%VENV_PY%" -m pip install --upgrade pip >nul 2>&1
+"%VENV_PY%" -m pip install -r requirements.txt
+if errorlevel 1 goto :deps_fail
+:deps_ok
+
+REM --- Bos port bul (8000 doluysa 8001...) ---
+set PORT=8000
+for /f %%p in ('"%VENV_PY%" find_port.py') do set PORT=%%p
+set URL=http://127.0.0.1:%PORT%/app
 
 echo.
 echo ^>^> Backend baslatiliyor...
-echo ^>^> Arayuz:  http://127.0.0.1:8000/app
-echo ^>^> Swagger: http://127.0.0.1:8000/docs
+echo ^>^> Arayuz:  %URL%
+echo ^>^> Swagger: http://127.0.0.1:%PORT%/docs
 echo.
 
 REM Tarayiciyi birkac saniye sonra ac
-start "" cmd /c "timeout /t 4 >nul & start http://127.0.0.1:8000/app"
+start "" cmd /c "timeout /t 4 >nul & start %URL%"
 
 REM Backend'i baslat (bu pencerede calisir; kapatmak icin pencereyi kapatin)
-"%VENV_PY%" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-
+"%VENV_PY%" -m uvicorn app.main:app --host 127.0.0.1 --port %PORT%
 pause
+exit /b 0
+
+:venv_fail
+echo.
+echo   Sanal ortam kurulamadi. backend\.venv klasorunu silip tekrar deneyin.
+pause
+exit /b 1
+
+:deps_fail
+echo.
+echo   Bagimliliklar yuklenemedi ^(internet baglantisini kontrol edin^).
+pause
+exit /b 1

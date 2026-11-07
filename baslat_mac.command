@@ -26,6 +26,7 @@ bitir_hata() {
 # Script nerede duruyorsa oraya geç (çift tıklamada da doğru klasör).
 cd "$(dirname "$0")" || bitir_hata
 PROJ="$(pwd)"
+export PYTHONUTF8=1   # pip/Python dosyaları yerel kod sayfasıyla okumasın
 echo "ReLoop klasörü: $PROJ"
 
 # İndirilen dosyalardaki 'karantina' bayrağını temizle (Görüntü Zekâsı modeli vb.)
@@ -78,20 +79,7 @@ if ! "$VENV_PY" -c "import fastapi, uvicorn, sqlalchemy, reportlab, qrcode, nump
 fi
 
 # --- Boş bir port bul (8000 doluysa 8001...) ---
-PORT="$("$VENV_PY" - <<'PYEOF'
-import socket
-for p in (8000, 8001, 8002, 8003, 8010, 8080):
-    s = socket.socket()
-    try:
-        s.bind(("127.0.0.1", p)); print(p); break
-    except OSError:
-        pass
-    finally:
-        s.close()
-else:
-    print(8000)
-PYEOF
-)"
+PORT="$("$VENV_PY" find_port.py)"
 [ -z "$PORT" ] && PORT=8000
 URL="http://127.0.0.1:${PORT}/app"
 

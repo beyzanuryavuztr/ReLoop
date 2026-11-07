@@ -1,4 +1,4 @@
-# PROD / PostgreSQL kurulumu = yalın liste + Postgres sürücüsü.
-# Docker imajı ve docker-compose bunu kullanır. Yerel demo için GEREKMEZ.
+# Production / PostgreSQL install = lean runtime list + Postgres driver.
+# Used by the Docker image and docker-compose. NOT needed for the local demo.
 -r requirements.txt
-psycopg[binary]>=3.1       # PostgreSQL sürücüsü (prod; RELOOP_DATABASE_URL=postgresql+psycopg://...)
+psycopg[binary]>=3.1       # PostgreSQL driver (RELOOP_DATABASE_URL=postgresql+psycopg://...)
