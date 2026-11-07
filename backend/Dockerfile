@@ -28,4 +28,6 @@ COPY backend/vendor /srv/vendor
 
 EXPOSE 8000
 # Prod: migrasyonları uygula, sonra sunucu.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# PORT: bulut sağlayıcılar (Render, Fly, Railway) kendi portunu verir; yoksa 8000.
+# --proxy-headers: HTTPS proxy arkasında QR/pasaport bağlantıları https:// üretir.
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

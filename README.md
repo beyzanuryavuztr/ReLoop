@@ -7,6 +7,8 @@
 <p align="center"><b>Every offcut, a passport. Every passport, a buyer.</b><br>
 Digital Material Passports, explainable matching and public-sector reporting for pre-consumer textile waste.</p>
 
+<p align="center"><a href="https://github.com/beyzanuryavuztr/ReLoop/actions/workflows/ci.yml"><img src="https://github.com/beyzanuryavuztr/ReLoop/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+
 <p align="center">
   🏆 <b>1st place — TEKNOFEST 2026 Zero Waste & Circular Economy Competition</b> (Industrial Waste Management & Reuse)<br>
   <a href="README.tr.md">Türkçe</a> · <a href="#quick-start">Quick start</a> · <a href="#architecture">Architecture</a> · <a href="#honesty-notes">Honesty notes</a>
@@ -79,6 +81,8 @@ The launcher creates a virtual environment, installs dependencies, picks a free 
 - **Stand mode** binds to the local network and encodes your LAN address in every QR code. A visitor's phone on the **same Wi-Fi** (a phone hotspot works) can then open the public passport page. Nothing is published to the internet. If the OS firewall asks, allow access on private networks.
 - **Offline:** you can also open `reloop_app.html` directly. The seven offline tabs work without any server.
 - **Troubleshooting** (Python not found, macOS "unidentified developer", port in use): see [`BASLAT_OKU.txt`](BASLAT_OKU.txt).
+
+**Permanent public demo (one click):** [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/beyzanuryavuztr/ReLoop). This builds the Docker image from [`render.yaml`](render.yaml) on Render's free plan and gives you a public HTTPS URL. All 12 tabs are live, and passport QR codes open from any phone.
 
 <details>
 <summary>Manual / Docker</summary>

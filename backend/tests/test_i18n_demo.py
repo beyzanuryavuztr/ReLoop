@@ -88,3 +88,9 @@ def test_demo_reset_guarded(client, monkeypatch):
     assert r.status_code == 200
     assert r.json()["batches"] == 250
     assert client.get("/health").json()["demo_mode"] is True
+
+
+def test_root_redirects_browsers_to_app(client):
+    r = client.get("/", headers={"Accept": "text/html,application/xhtml+xml"}, follow_redirects=False)
+    assert r.status_code in (302, 307) and r.headers["location"] == "/app"
+    assert client.get("/").json()["app"] == "/app"          # API istemcisi JSON alır

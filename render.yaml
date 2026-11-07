@@ -1,0 +1,17 @@
+# Render Blueprint — kalıcı, herkese açık demo bağlantısı (tek tık).
+# README'deki "Deploy to Render" düğmesi bu dosyayı okur. Ücretsiz planda veritabanı
+# SQLite'tır ve her açılışta örnek ekosistem yeniden yüklenir (demo için ideal).
+services:
+  - type: web
+    name: reloop
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: RELOOP_SEED_DEMO_USERS   # arayüzün canlı POST'ları herkese açık demo anahtarını kullanır
+        value: "true"
+      - key: RELOOP_DEMO_MODE         # internete açık örnekte sıfırlama kapalı
+        value: "false"

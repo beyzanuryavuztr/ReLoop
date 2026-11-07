@@ -7,6 +7,8 @@
 <p align="center"><b>Her fireye bir pasaport. Her pasaporta bir alıcı.</b><br>
 Üretim öncesi tekstil firesi için Dijital Malzeme Pasaportu, açıklanabilir eşleştirme ve kamu raporlaması.</p>
 
+<p align="center"><a href="https://github.com/beyzanuryavuztr/ReLoop/actions/workflows/ci.yml"><img src="https://github.com/beyzanuryavuztr/ReLoop/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+
 <p align="center">
   🏆 <b>TEKNOFEST 2026 Sıfır Atık ve Döngüsel Ekonomi Yarışması — Birincilik</b> (Endüstriyel Atık Yönetimi ve Yeniden Kullanım)<br>
   <a href="README.md">English</a> · <a href="#nasıl-çalıştırılır">Nasıl çalıştırılır?</a> · <a href="#dürüstlük-notu">Dürüstlük notu</a>
@@ -59,6 +61,7 @@ Türkiye'nin tekstil fabrikaları her yıl yüz binlerce ton **üretim öncesi f
 Başlatıcı sanal ortamı kurar, boş bir port bulur ve tarayıcıda **http://127.0.0.1:8000/app** adresini açar. Kapatmak için pencereyi kapatın.
 
 - **Stant modu:** sunucuyu yerel ağa açar ve QR kodlarına bilgisayarın ağ adresini yazar. **Aynı Wi-Fi'daki** (telefon hotspot'u da olur) ziyaretçi, QR'ı okutup pasaport sayfasını telefonunda açar. İnternete hiçbir şey yayınlanmaz.
+- **Kalıcı internet linki (tek tık):** [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/beyzanuryavuztr/ReLoop). Render'ın ücretsiz planında herkese açık bir HTTPS adresi üretir; 12 sekmenin tamamı canlı olur, QR kodları her telefondan açılır.
 - **Sorun giderme:** [`BASLAT_OKU.txt`](BASLAT_OKU.txt).
 
 ## Testler

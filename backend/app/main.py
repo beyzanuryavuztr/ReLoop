@@ -153,7 +153,10 @@ def app_ui():
 
 
 @app.get("/", tags=["Sistem"], summary="Sağlık + kimlik")
-def root():
+def root(request: Request):
+    # Tarayıcıyla gelen ziyaretçi doğrudan arayüze; API istemcileri JSON kimlik alır.
+    if "text/html" in request.headers.get("accept", ""):
+        return RedirectResponse("/app")
     return {
         "name": settings.app_name,
         "version": __version__,
