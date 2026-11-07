@@ -116,5 +116,6 @@ Swagger arayüzü: http://127.0.0.1:8000/docs
 |---|---|
 | `reloop.py` | Ontoloji, DMP tutarsızlık kontrolü, iki aşamalı eşleştirme |
 | `seed.py` | Sentetik seed: 80 fabrika, 250 fire partisi, 60 alıcı talebi (deterministik, seed=42) |
-| `build_app.py` | Şablon + veri → `reloop_app.html` (tek dosya) |
+| `ui/` | Arayüz kaynağı: `index.html` + `styles.css` + `app.js` |
+| `build_app.py` | `ui/` + veri → `reloop_app.html` (tek dosya) |
 | `parite_testi.js` | JS motoru == Python motoru doğrulaması (20 kontrol) |

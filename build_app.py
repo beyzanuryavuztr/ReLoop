@@ -1,6 +1,7 @@
 """
 ReLoop — Web uygulaması derleyici.
-app_shell.template.html + (seed + motor çıktısı) -> reloop_app.html (tek dosya, internetsiz açılır).
+ui/index.html + ui/styles.css + ui/app.js + (seed + motor çıktısı) -> reloop_app.html
+(tek dosya, internetsiz açılır).
 
 Tek doğruluk kaynağı: seed.py verisi + reloop.py sabitleri JSON olarak gömülür;
 arayüzdeki JS motoru bu sabitlerle reloop.py'yi birebir yansıtır.
@@ -96,13 +97,22 @@ def veri():
     }
 
 
+def _oku(yol):
+    with open(yol, encoding="utf-8") as f:
+        return f.read()
+
+
 def main():
-    with open("app_shell.template.html", encoding="utf-8") as f:
-        shell = f.read()
+    shell = _oku("ui/index.html")
+    css = _oku("ui/styles.css")
+    js = _oku("ui/app.js")
+    for yer, ad in (("/*__RELOOP_CSS__*/", "ui/index.html"), ("/*__RELOOP_JS__*/", "ui/index.html"),
+                    ("__RELOOP_DATA__", "ui/app.js")):
+        if yer not in (js if ad == "ui/app.js" else shell):
+            raise SystemExit(f"{ad} içinde {yer} yer tutucusu yok!")
     data_json = json.dumps(veri(), ensure_ascii=False, separators=(",", ":"))
-    if "__RELOOP_DATA__" not in shell:
-        raise SystemExit("app_shell.template.html içinde __RELOOP_DATA__ yer tutucusu yok!")
-    html = shell.replace("__RELOOP_DATA__", data_json)
+    js = js.replace("__RELOOP_DATA__", data_json)
+    html = shell.replace("/*__RELOOP_CSS__*/", css).replace("/*__RELOOP_JS__*/", js)
     with open("reloop_app.html", "w", encoding="utf-8") as f:
         f.write(html)
     kb = len(html.encode("utf-8")) / 1024
