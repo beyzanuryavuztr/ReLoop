@@ -1,0 +1,22 @@
+Copyright (c) 2026 Arge-T ZeroCode — Beyzanur Yavuz, Şevval Asi, Zehra Ürkmez.
+All rights reserved.
+
+ReLoop (the source code, user interface, design, documentation and data in this
+repository) is proprietary.
+
+You MAY view this repository and run the software locally for the purpose of
+evaluating it (for example, as a competition judge, prospective partner or
+investor).
+
+You may NOT, without prior written permission from the copyright holders:
+  - copy, modify, merge or publish the software or substantial parts of it;
+  - distribute, sublicense or sell copies of it;
+  - use it, or anything derived from it, in a commercial product or service.
+
+The software is provided "as is", without warranty of any kind, express or
+implied. In no event shall the authors be liable for any claim, damages or other
+liability arising from the software or its use.
+
+Third-party components keep their own licences — see THIRD_PARTY_NOTICES.md.
+
+Permission requests: open an issue at https://github.com/beyzanuryavuztr/ReLoop

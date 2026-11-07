@@ -107,3 +107,7 @@ python i18n/check_i18n.py                                          # TR/EN sözl
 | Takım Kaptanı | Beyzanur Yavuz | Koordinasyon, iş modeli, arka uç/API |
 | Üye | Şevval Asi | Yazılım mimarisi, eşleştirme motoru, arayüz |
 | Üye | Zehra Ürkmez | Matematiksel modelleme, veri analizi |
+
+## Lisans
+
+© 2026 Arge-T ZeroCode. **Tüm hakları saklıdır.** ReLoop değerlendirme amacıyla görüntülenebilir ve çalıştırılabilir; diğer her kullanım yazılı izin gerektirir. Bkz. [`LICENSE`](LICENSE). Gömülü font ve kütüphanelerin lisansları: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

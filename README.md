@@ -196,3 +196,7 @@ The suites cover:
 | Team captain — coordination, business model, backend / API | Beyzanur Yavuz |
 | Software architecture, matching engine, interface | Şevval Asi |
 | Mathematical modelling, data analysis | Zehra Ürkmez |
+
+## License
+
+© 2026 Arge-T ZeroCode. **All rights reserved.** You may view and run ReLoop for evaluation; any other use requires written permission. See [`LICENSE`](LICENSE). Bundled fonts and libraries keep their own licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
