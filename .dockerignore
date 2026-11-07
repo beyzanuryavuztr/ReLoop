@@ -1,4 +1,4 @@
-# Docker build context = ReLoop_demo/ (bkz. backend/docker-compose.yml). İmaja
+# Docker build context = proje kök klasörü (bkz. backend/docker-compose.yml). İmaja
 # yalnız Dockerfile'ın açıkça COPY'ledikleri girer; burada context transferini
 # küçültüp sızıntıyı önlüyoruz.
 

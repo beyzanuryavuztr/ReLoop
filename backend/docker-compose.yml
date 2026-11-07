@@ -20,7 +20,7 @@ services:
 
   api:
     build:
-      context: ..                 # ReLoop_demo/ — motor çekirdeği de bağlama girer
+      context: ..                 # proje kökü — motor çekirdeği de bağlama girer
       dockerfile: backend/Dockerfile
     environment:
       RELOOP_DATABASE_URL: postgresql+psycopg://reloop:reloop@db:5432/reloop

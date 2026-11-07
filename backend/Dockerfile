@@ -1,4 +1,4 @@
-# Build context = ReLoop_demo/ (üst klasör), böylece motor çekirdeği (reloop.py,
+# Build context = proje kökü (üst klasör), böylece motor çekirdeği (reloop.py,
 # seed.py) da imaja girer. Bkz. docker-compose.yml -> build.context: ..
 FROM python:3.12-slim
 

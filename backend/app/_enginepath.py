@@ -1,7 +1,7 @@
 """
 Motor yolu çözücü — `reloop.py` çekirdeğini bulur ve sys.path'e ekler.
 
-Neden: dev düzeninde reloop.py `ReLoop_demo/` altında (backend'in üstünde);
+Neden: dev düzeninde reloop.py proje kökünde (backend'in üstünde);
 Docker imajında ise `/srv/` altında (app'in kardeşi). Sabit `parent.parent.parent`
 iki düzende farklı yer gösterir. Bu çözücü yukarı doğru arar + RELOOP_ENGINE_DIR
 ortam değişkenini onurlandırır → her iki düzende de çalışır.

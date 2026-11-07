@@ -742,9 +742,10 @@ function needBackend(host, ne) {
   host.innerHTML = '<div class="card" style="padding:22px;text-align:center">'
     + '<div style="font-size:15px;font-weight:700;color:var(--orta)">' + ne
     + ' — canlı backend gerektirir</div>'
-    + '<p style="color:var(--gri);margin:8px 0 0">macOS: <code>baslat_mac.command</code> dosyasına '
-    + 'çift tıklayın, sonra <code>http://127.0.0.1:8000/app</code> adresinden açın — 12 sekme de canlı gelir.<br>'
-    + 'Elle: <code>cd ReLoop_demo/backend &amp;&amp; uvicorn app.main:app</code> · '
+    + '<p style="color:var(--gri);margin:8px 0 0">Kök klasördeki <code>baslat_windows.bat</code> (Windows) ya da '
+    + '<code>baslat_mac.command</code> (macOS) dosyasına çift tıklayın; arayüz <code>http://127.0.0.1:8000/app</code> '
+    + 'adresinde açılır ve 12 sekme de canlı gelir.<br>'
+    + 'Elle: <code>cd backend &amp;&amp; uvicorn app.main:app</code> · '
     + 'başka makine: <code>?api=http://SUNUCU:8000</code></p></div>';
 }
 const LIVE_TABS = new Set(["optim", "fiyat", "etki", "mense", "goruntu"]);
@@ -1042,8 +1043,8 @@ function ulusalHaritaSVG(W=660, H=300){
 function menzilHaritaSVG(t, sel, adFull, W=560, H=330){
   const cx=W/2, cy=H/2, pad=46;
   const maxD = Math.max(1, ...adFull.map(x=>x.s.mesafe_km));
-  const CEIL = [25,50,100,150];
-  const outer = CEIL.find(v=>v >= maxD*1.03) || 150;   // adaptif dış halka
+  const CEIL = [25,50,100,150,200].filter(v=>v<=C.mesafe_yaricap);
+  const outer = CEIL.find(v=>v >= maxD*1.03) || C.mesafe_yaricap;   // adaptif dış halka
   const rings = CEIL.filter(v=>v <= outer);
   const pxPerKm = (Math.min(W,H)/2 - pad)/outer;
   const kmXY=(lat,lon)=>{
@@ -1193,7 +1194,7 @@ function showDetay(a, adFull){
     <div class="legend"><span><i style="background:#c9761d"></i>Alıcı (merkez)</span>
       <span><i style="background:#12352a"></i>Seçili eşleşme</span>
       <span><i style="background:#9cc3b3"></i>Diğer uygun adaylar</span>
-      <span>eş-merkezli halkalar = menzil (km) · sert filtre 150 km</span></div>
+      <span>eş-merkezli halkalar = menzil (km) · sert filtre ${C.mesafe_yaricap} km</span></div>
     <hr class="sep">
     <h3 style="font-size:15px">Skor nasıl oluştu? <span class="small muted">(açıklanabilir)</span></h3>
     ${breakdownHTML(s.bilesen)}

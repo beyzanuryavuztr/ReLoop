@@ -98,7 +98,7 @@ Swagger arayüzü: http://127.0.0.1:8000/docs
 
 ## Eşleştirme Formülü
 
-**Aşama 1 — Sert filtre:** kontaminant elastan eşik altında · miktar ≥ 100 kg · kalite taban üzeri · mesafe ≤ 150 km
+**Aşama 1 — Sert filtre:** kontaminant elastan eşik altında · miktar ≥ 100 kg · kalite taban üzeri · mesafe ≤ 200 km
 
 **Aşama 2 — Kademeli skor (0-1):**
 `MatchScore = 0.30×lif + 0.20×lojistik + 0.15×miktar + 0.15×fiyat + 0.10×kalite + 0.10×güven`
