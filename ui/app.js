@@ -1553,9 +1553,62 @@ function setApiPill(){
   if (txt) txt.textContent = API_LIVE ? t('api.live', {db: apiDb || 'db'}) : t('api.local');
 }
 
+/* ---------------- Sunum (stant) modu + demoyu sıfırla ----------------
+   Sunum: büyük tip ölçeği, tam ekran, ← → ile sekmeler, Esc ile çıkış. Giriş istemez.
+   Sıfırla: yerel kayıtlar + açık işlem temizlenir; canlı backend demo modundaysa örnek
+   ekosistem sunucuda da yeniden yüklenir. */
+let presenting = false;
+function setPresent(on){
+  presenting = !!on;
+  if (!HAS_DOM) return;
+  document.documentElement.classList.toggle('present', presenting);
+  const lbl = document.getElementById('present-lbl');
+  if (lbl){ lbl.dataset.i18n = presenting ? 'present.exit' : 'present.btn'; lbl.textContent = t(lbl.dataset.i18n); }
+  try{
+    if (presenting && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    if (!presenting && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  }catch(e){}
+}
+function visibleTabs(){ return [...document.querySelectorAll('.tab')].filter(tb=> tb.style.display!=='none'); }
+if (HAS_DOM){
+  const pb = document.getElementById('present-btn'); if (pb) pb.onclick = ()=> setPresent(!presenting);
+  document.addEventListener('fullscreenchange', ()=>{ if (!document.fullscreenElement && presenting) setPresent(false); });
+  document.addEventListener('keydown', e=>{
+    if (!presenting) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|SELECT|TEXTAREA/.test(tag)) return;
+    if (e.key === 'Escape'){ setPresent(false); return; }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (e.target && e.target.closest && e.target.closest('[role=tablist]')) return;   // tablist kendi gezer
+    const tabs = visibleTabs(), cur = tabs.findIndex(tb=> tb.dataset.tab===curTab);
+    const ni = (cur + (e.key==='ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    e.preventDefault(); activate(tabs[ni].dataset.tab); window.scrollTo({top:0, behavior:'smooth'});
+  });
+  const rb = document.getElementById('reset-btn');
+  if (rb){ rb.innerHTML = icon('reset', 17); rb.onclick = resetDemo; }
+}
+async function resetDemo(){
+  if (HAS_DOM && typeof confirm === 'function' && !confirm(t('present.resetConfirm'))) return;
+  userPartiler = []; kayitlariKaydet();
+  try{ localStorage.removeItem('reloop_sayac'); }catch(e){}
+  islem = null; seciliTalep = null; entIdx = 0;
+  let server = false;
+  if (API_LIVE){
+    try{ const r = await fetch(API_BASE + '/demo/reset', {method:'POST', headers:{'Accept-Language': LANG}}); server = r.ok; }catch(e){}
+  }
+  for (const k in rendered) rendered[k] = false;
+  const sc = document.getElementById('reloop-syscard'); if (sc) sc.remove();
+  if (API_LIVE && window.__reloopSys) window.__reloopSys();
+  setPersona('firma'); activate('genel');
+  if (HAS_DOM) window.scrollTo({top:0, behavior:'smooth'});
+  toast(server ? t('present.resetDone') : t('present.resetLocal'), 'ok');
+}
+
 setLang(initialLang(), false);
 setPersona(QS.persona === 'kamu' ? 'kamu' : 'firma');   // firma görünümü + tab filtresi
 activate(QS.tab && HAS_DOM && document.getElementById('tab-'+QS.tab) ? QS.tab : (curPersona==='kamu' ? 'dashboard' : 'genel'));
+if (QS.present === '1' && HAS_DOM) { document.documentElement.classList.add('present'); presenting = true;
+  const lbl = document.getElementById('present-lbl'); if (lbl){ lbl.dataset.i18n='present.exit'; lbl.textContent=t('present.exit'); } }
 
 /* ---------------- Canlı API köprüsü (opsiyonel, sahne-güvenli) ----------------
    Gerçek FastAPI+DB backend'i AÇIKSA arayüz onu algılar ve "Canlı API" gösterir;

@@ -195,6 +195,7 @@ EXACT: dict[str, str] = {
         "You can't accept your own offer; the counterparty must confirm",
     "fabrika yok": "factory not found",
     "Demo modu kapalı (RELOOP_DEMO_MODE)": "Demo mode is disabled (RELOOP_DEMO_MODE)",
+    "Demo yalnız bu bilgisayardan sıfırlanabilir": "The demo can only be reset from the host computer",
     "Referans ekosistem (80 fabrika / 250 parti / 60 talep, seed=42)":
         "Reference ecosystem (80 factories / 250 batches / 60 requests, seed=42)",
     "Yarı-gerçek ikinci koşu (gerçek coğrafya: 120/400/90, seed=2026)":
