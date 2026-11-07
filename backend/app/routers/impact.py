@@ -6,7 +6,7 @@ formalizasyon sayacı, denetim modu.
 from __future__ import annotations
 import io
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -15,6 +15,8 @@ from .. import compliance as C
 from .. import engine_service as ES
 from .. import impact_calc as IC
 from .. import ontology
+from .. import pdfkit as PK
+from ..i18n import lang_of, tr_en
 from ..auth import require_actor
 from ..db import get_db
 from ..models import Batch, Demand, Transaction, TxState
@@ -88,14 +90,13 @@ def assumptions():
 
 
 @router.get("/certificate/{tx_code}.pdf", summary="Karbon tasarruf sertifikası (işlem bazlı)")
-def certificate(tx_code: str, db: Session = Depends(get_db)):
-    from reportlab.lib import colors
+def certificate(tx_code: str, request: Request, db: Session = Depends(get_db)):
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import (Paragraph, SimpleDocTemplate, Spacer, Table,
-                                    TableStyle)
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
 
+    lang = lang_of(request)
+    T = (lambda tr, en: PK.L(lang, tr, en))
     tx = db.query(Transaction).filter(Transaction.code == tx_code).first()
     if not tx:
         raise HTTPException(404, f"İşlem {tx_code} yok")
@@ -115,41 +116,46 @@ def certificate(tx_code: str, db: Session = Depends(get_db)):
     co2_lo = qty * co2_coeff
     co2_hi = qty * IC.COEFF["co2_ecoinvent_kg_per_kg"]
     water = qty * IC.COEFF["water_l_per_kg"]
+    n = (lambda x: PK.num(x, lang))
+    route_label = route.get("label", "Tekstilden tekstile")
+    if lang == "en":
+        route_label = tr_en(route_label)
 
+    S = PK.styles()
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, topMargin=20 * mm)
-    st = getSampleStyleSheet()
-    green = colors.HexColor("#2f7d5b")
+    doc = SimpleDocTemplate(buf, pagesize=A4, topMargin=20 * mm, bottomMargin=18 * mm,
+                            leftMargin=16 * mm, rightMargin=16 * mm,
+                            title=f"ReLoop — {tx.code}", author="ReLoop")
     elems = [
-        Paragraph("Karbon Tasarruf Sertifikası", st["Title"]),
-        Paragraph("<i>ReLoop · döngüsel tekstil ticaret rayı</i>", st["Normal"]),
+        Paragraph(T("KARBON TASARRUF SERTİFİKASI", "CARBON SAVINGS CERTIFICATE"), S["eyebrow"]),
+        Paragraph(T(f"{n(co2_lo)} kg CO₂e önlendi", f"{n(co2_lo)} kg CO₂e avoided"), S["title"]),
+        Paragraph(T(f"İşlem <b>{tx.code}</b> · Pasaport <b>{b.code}</b> ({b.kumas}, {n(qty)} kg geri kazanılan lif)",
+                    f"Transaction <b>{tx.code}</b> · Passport <b>{b.code}</b> ({b.kumas}, {n(qty)} kg of recovered fibre)"),
+                  S["sub"]),
         Spacer(1, 8 * mm),
-        Paragraph(f"İşlem <b>{tx.code}</b> · Pasaport <b>{b.code}</b> ({b.kumas}, "
-                  f"{qty:.0f} kg geri kazanılan pamuk lifi)", st["Normal"]),
-        Spacer(1, 4 * mm),
     ]
-    tr = IC.tr_sayi
-    rows = [["Gösterge", "Değer", "Hesap"],
-            ["Geri kazanım rotası", route.get("label", "Tekstilden tekstile"), ""],
-            ["Önlenen CO₂e (rota-ağırlıklı)", f"{tr(co2_lo)} kg",
-             f"{tr(qty)} kg × {co2_coeff} kg/kg"],
-            ["Önlenen CO₂e (ecoinvent üst sınır)", f"{tr(co2_hi)} kg",
-             f"{tr(qty)} kg × {IC.COEFF['co2_ecoinvent_kg_per_kg']} kg/kg"],
-            ["Su tasarrufu", f"{tr(water)} litre",
-             f"{tr(qty)} kg × {IC.COEFF['water_l_per_kg']:.0f} litre/kg"]]
-    t = Table(rows, colWidths=[55 * mm, 45 * mm, 60 * mm])
-    t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cfe8dd")),
-                           ("BACKGROUND", (0, 0), (-1, 0), green),
-                           ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                           ("FONTSIZE", (0, 0), (-1, -1), 9)]))
-    elems += [t, Spacer(1, 6 * mm),
-              Paragraph("<font size=8 color='#666'>Sistem sınırı: lif düzeyi (virgin pamuk vs "
-                        "mekanik geri kazanılan pamuk). Katsayılar: PE-International/Miljögiraff "
-                        "(konservatif), ecoinvent (üst sınır). Sentetik/yarı-gerçek demo verisi; "
-                        "akredite bir karbon kredisi değildir.</font>", st["Normal"])]
-    doc.build(elems)
+    rows = [[T("Gösterge", "Indicator"), T("Değer", "Value"), T("Hesap", "Calculation")],
+            [T("Geri kazanım rotası", "Recovery route"), route_label, ""],
+            [T("Önlenen CO₂e (rota-ağırlıklı)", "CO₂e avoided (route-weighted)"), f"{n(co2_lo)} kg",
+             f"{n(qty)} kg × {co2_coeff} kg/kg"],
+            [T("Önlenen CO₂e (ecoinvent üst sınır)", "CO₂e avoided (ecoinvent upper bound)"), f"{n(co2_hi)} kg",
+             f"{n(qty)} kg × {IC.COEFF['co2_ecoinvent_kg_per_kg']} kg/kg"],
+            [T("Su tasarrufu", "Water saved"), f"{n(water)} " + T("litre", "litres"),
+             f"{n(qty)} kg × {IC.COEFF['water_l_per_kg']:.0f} " + T("litre/kg", "litres/kg")]]
+    t = Table(rows, colWidths=[62 * mm, 46 * mm, 70 * mm])
+    t.setStyle(PK.table_style())
+    elems += [t, Spacer(1, 7 * mm),
+              Paragraph(T("Sistem sınırı: lif düzeyi (ham pamuk vs mekanik geri kazanılan pamuk). Katsayılar: "
+                          "PE-International/Miljögiraff (konservatif), ecoinvent (üst sınır). Sentetik/yarı-gerçek "
+                          "demo verisi; akredite bir karbon kredisi değildir.",
+                          "System boundary: fibre level (virgin cotton vs mechanically recycled cotton). Coefficients: "
+                          "PE-International/Miljögiraff (conservative), ecoinvent (upper bound). Synthetic / semi-real "
+                          "demo data; this is not an accredited carbon credit."), S["fine"])]
+    deco = PK.page_decor(T("Karbon tasarruf sertifikası", "Carbon savings certificate"))
+    doc.build(elems, onFirstPage=deco, onLaterPages=deco)
+    fname = f"certificate_{tx_code}.pdf" if lang == "en" else f"sertifika_{tx_code}.pdf"
     return Response(buf.getvalue(), media_type="application/pdf",
-                    headers={"Content-Disposition": f"inline; filename=sertifika_{tx_code}.pdf"})
+                    headers={"Content-Disposition": f"inline; filename={fname}"})
 
 
 # --- Kayıt & denetim (Pillar G) ---

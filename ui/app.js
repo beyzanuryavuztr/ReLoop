@@ -25,6 +25,9 @@ function t(key, v){
   return v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s;
 }
 function cur(){ return LANG === 'tr' ? 'TL' : 'TRY'; }   // para birimi etiketi
+// Sayıya duyarlı metin: n===1 ise "anahtar.one" (varsa) kullanılır → "1 link" / "2 links"
+function tn(key, n, v){ const k1 = key + '.one'; const use = (n === 1 && I18N[LANG] && I18N[LANG][k1]) ? k1 : key;
+  return t(use, Object.assign({n}, v || {})); }
 function pc(n){ return LANG === 'tr' ? '%' + n : n + '%'; }          // yüzde biçimi
 function tData(s){ const m = I18N[LANG] && I18N[LANG]._data; return (m && s && m[s]) || s; }  // veri metinleri (firma türü, kaynak…)
 function kumasAd(k){ return t('fabric.' + k) === 'fabric.' + k ? k : t('fabric.' + k); }
@@ -369,7 +372,7 @@ function fiberBar(p){
   const tot = Math.max(1, p.pamuk + p.polyester + p.elastan);
   const lab = {pamuk:t('fiber.cotton'), polyester:t('fiber.poly'), elastan:t('fiber.elastane')};
   return `<div class="fbar">${parts.filter(x=>x[1]>0).map(([k,v,c],i)=>`<i style="width:${(v/tot*100).toFixed(1)}%;background:${c};animation-delay:${i*.08}s"></i>`).join('')}</div>`
-    + `<div class="fleg">${parts.map(([k,v,c])=>`<span><i style="background:${c}"></i>${lab[k]} %${fmt(v, v%1?1:0)}</span>`).join('')}</div>`;
+    + `<div class="fleg">${parts.map(([k,v,c])=>`<span><i style="background:${c}"></i>${lab[k]} ${pc(fmt(v, v%1?1:0))}</span>`).join('')}</div>`;
 }
 function passportHTML(p, o){
   o = o || {};
@@ -557,7 +560,7 @@ function distHTML(skorlar){
   for (const sc of skorlar){ let i=Math.floor((sc*100-lo)/w); i=Math.max(0,Math.min(6,i)); bins[i]++; }
   const mx = Math.max(...bins,1);
   let h = '<div class="dist">';
-  bins.forEach((b,i) => { h += `<div class="col" style="height:${(b/mx*100).toFixed(0)}%;animation-delay:${(i*.05).toFixed(2)}s" title="${t('dist.batches', {n: b})}"></div>`; });
+  bins.forEach((b,i) => { h += `<div class="col" style="height:${(b/mx*100).toFixed(0)}%;animation-delay:${(i*.05).toFixed(2)}s" title="${tn('dist.batches', b)}"></div>`; });
   h += `</div><div class="dist-x"><span>${pc(60)}</span><span>${pc(80)}</span><span>${pc(100)}</span></div>`;
   return h;
 }
@@ -582,7 +585,7 @@ function selectTalep(id){
      <span class="tag">≤ ${tl.max_fiyat} ${cur()}/kg</span><span class="tag">${fmt(tl.ihtiyac_kg)} kg</span>
      <span class="tag">${t('w.elastaneZero')}</span>${tl.dogrulanmis_ister?`<span class="tag warn">${t('w.verifiedReq')}</span>`:''}`;
   const ad = adaylar(tl);
-  document.getElementById('aday-sayi').textContent = t('pazar.count', {n: ad.length});
+  document.getElementById('aday-sayi').textContent = tn('pazar.count', ad.length);
   const ml = document.getElementById('mlist');
   ml.innerHTML = '';
   if (!ad.length){ ml.innerHTML = `<div class="empty"><span class="ic">${icon('search',30)}</span>${t('pazar.none')}</div>`;
@@ -783,7 +786,7 @@ function kayitEkle(){
     .then(r=>{ toast(t('dmp.tDb', {code: escH(r.code)}),'ok'); })
     .catch(()=>{ /* auth gerekliyse sessizce localStorage'da kalır */ });
   const uy = tutarsizlik(p);
-  toast(uy.length ? t('dmp.tAddedW', {id: p.id, n: uy.length}) : t('dmp.tAdded', {id: p.id}), uy.length?'warn':'ok');
+  toast(uy.length ? tn('dmp.tAddedW', uy.length, {id: p.id}) : t('dmp.tAdded', {id: p.id}), uy.length?'warn':'ok');
   document.getElementById('d-firma').value = '';
 }
 function kayitSil(id){
@@ -797,7 +800,7 @@ function kayitlariRender(){
   card.style.display='block';
   box.innerHTML = userPartiler.map(p=>{
     const uy = tutarsizlik(p);
-    const rozet = uy.length ? `<span class="tag warn">${t('dmp.nWarn', {n: uy.length})}</span>` : `<span class="tag ok">${t('dmp.consistent')}</span>`;
+    const rozet = uy.length ? `<span class="tag warn">${tn('dmp.nWarn', uy.length)}</span>` : `<span class="tag ok">${t('dmp.consistent')}</span>`;
     return `<div class="row" style="justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface-2)">
       <div style="min-width:0"><b class="mono">${escH(p.id)}</b> · ${escH(p.fabrika)}
         <div class="small muted">${escH(kumasAd(p.kumas))} · ${t('w.cottonPct', {v: pc(Math.round(p.pamuk))})} · ${fmt(p.miktar_kg)} kg · ${escH(p.sehir)} ${rozet}</div></div>
@@ -989,7 +992,7 @@ function entGonder(){
     toast(t('ent.tOk'),'ok');
   } else {
     log.innerHTML = sonuc.hata.map(h=>satir(false,h)).join('');
-    toast(t('ent.tErr', {n: sonuc.hata.length}),'err');
+    toast(tn('ent.tErr', sonuc.hata.length),'err');
   }
 }
 
@@ -1075,7 +1078,7 @@ function svgSankey(ch){
     const h=sh*(val/sum), mid=(sx0+14+tx)/2;
     bands += `<path d="M${sx0+14},${y} C${mid},${y} ${mid},${y} ${tx},${y} L${tx},${y+h} C${mid},${y+h} ${mid},${y+h} ${sx0+14},${y+h} Z" style="fill:${col}" opacity="0.32"/>`;
     nodes += `<rect x="${tx}" y="${y}" width="12" height="${Math.max(2,h)}" rx="2" style="fill:${col}"/>`;
-    labels += `<text x="${tx+20}" y="${y+h/2+4}" font-size="12" style="fill:var(--ink)">${name} · ${t('dist.batches', {n: val})}</text>`;
+    labels += `<text x="${tx+20}" y="${y+h/2+4}" font-size="12" style="fill:var(--ink)">${name} · ${tn('dist.batches', val)}</text>`;
     y+=h;
   });
   return `<svg class="svgchart" viewBox="0 0 ${W} ${H}" width="100%" style="max-height:220px" role="img" aria-label="${t('casc.aria')}">`
@@ -1160,7 +1163,7 @@ async function initFiyat(){
     const mx=Math.max(...top.map(g=>g.mean),1);
     const box=document.getElementById('fi-idx'); box.classList.remove('spin');
     box.innerHTML =
-      `<div style="margin-bottom:12px"><div class="bigstat">${fmt(o.mean,1)}<small class="muted" style="font-size:.4em;margin-left:6px">TL/kg</small></div><div class="sec-s" style="margin:0">${t('pr.avgRange', {a: fmt(o.min,1), b: fmt(o.max,1)})}</div></div>`
+      `<div style="margin-bottom:12px"><div class="bigstat">${fmt(o.mean,1)}<small class="muted" style="font-size:.4em;margin-left:6px">${cur()}/kg</small></div><div class="sec-s" style="margin:0">${t('pr.avgRange', {a: fmt(o.min,1), b: fmt(o.max,1)})}</div></div>`
       + top.map(g=>hbar(`${tData(g.fiber_class)} / ${g.kalite} / ${g.region}`,g.mean,mx,'','var(--accent)',fmt(g.mean,1))).join('');
   }
   apiGet('/pricing/trend').then(tr=>{ const e=document.getElementById('fi-idx');
@@ -1278,13 +1281,13 @@ async function initMense(){
     + '<div class="card pad"><div class="card-t" id="me-h">'+t('me.timeline')+'</div><div id="me-tl" class="spin">…</div></div></div>';
   const ps = await apiGet('/passports?limit=40').catch(()=>[]);
   const sel=document.getElementById('me-sel');
-  sel.innerHTML = ps.map(p=>`<option value="${escH(p.code)}">${escH(p.code)} · ${escH(p.kumas)} · ${fmt(p.miktar_kg)} kg</option>`).join('');
+  sel.innerHTML = ps.map(p=>`<option value="${escH(p.code)}">${escH(p.code)} · ${escH(kumasAd(p.kumas))} · ${fmt(p.miktar_kg)} kg</option>`).join('');
   const load = async ()=>{
     const code=sel.value; if(!code) return;
     const qr = `${API_BASE}/passports/${encodeURIComponent(code)}/qr.svg`;
     document.getElementById('me-links').innerHTML =
-      `<a class="btn" href="${API_BASE}/public/dmp/${encodeURIComponent(code)}" target="_blank" rel="noopener">${icon('link',16)} ${t('me.public')}</a>`
-      + `<a class="btn ghost" href="${API_BASE}/trust/${encodeURIComponent(code)}/grs.pdf" target="_blank" rel="noopener">${icon('file',16)} ${t('me.grs')}</a>`
+      `<a class="btn" href="${API_BASE}/public/dmp/${encodeURIComponent(code)}?lang=${LANG}" target="_blank" rel="noopener">${icon('link',16)} ${t('me.public')}</a>`
+      + `<a class="btn ghost" href="${API_BASE}/trust/${encodeURIComponent(code)}/grs.pdf?lang=${LANG}" target="_blank" rel="noopener">${icon('file',16)} ${t('me.grs')}</a>`
       + `<a class="btn ghost" href="${API_BASE}/passports/${encodeURIComponent(code)}/dpp.jsonld" target="_blank" rel="noopener">DPP JSON-LD</a>`;
     try{ const pv=await apiGet(`/trust/${encodeURIComponent(code)}/provenance`);
       const ok=pv.verification.valid, tl=pv.timeline||[];
@@ -1293,14 +1296,14 @@ async function initMense(){
         {id:code, sehir:pp.sehir, kumas:pp.kumas, pamuk:pp.pamuk, polyester:pp.polyester, elastan:pp.elastan,
          gramaj:pp.gramaj, kalite:pp.kalite, miktar_kg:pp.miktar_kg, dogrulanmis:pp.dogrulanmis},
         {code, qr, fp:last, extra:`<div class="pp-f"><div class="l">${t('me.status')}</div><div class="d">${escH(tData(pp.status||'—'))}</div></div>`});
-      document.getElementById('me-h').innerHTML = `<span>${t('me.timeline')}</span><span class="tag">${t('me.links', {n: tl.length})}</span>`;
+      document.getElementById('me-h').innerHTML = `<span>${t('me.timeline')}</span><span class="tag">${tn('me.links', tl.length)}</span>`;
       const step = 0.32;
       document.getElementById('me-tl').innerHTML =
         '<ol class="chain">'+tl.map((e,i)=>`<li style="animation-delay:${(i*step).toFixed(2)}s"><span class="node"></span>`
           +`<div><div class="ev">${escH(e.label)}</div>${e.created_at?`<div class="ts">${escH(fmtDate(e.created_at))}</div>`:''}</div>`
           +`<div class="hh">#${e.seq} · ${escH(e.hash.slice(0,6))}…${escH(e.hash.slice(-4))}</div></li>`).join('')+'</ol>'
         + `<div class="chain-ok${ok?'':' bad'}" style="animation-delay:${(tl.length*step+.15).toFixed(2)}s">`
-        + `<b>${ok?'✓ '+t('me.ok', {n: tl.length}):'✗ '+t('me.bad')}</b>`
+        + `<b>${ok?'✓ '+tn('me.ok', tl.length):'✗ '+t('me.bad')}</b>`
         + `<span class="mono small muted">SHA-256</span></div>`;
       document.getElementById('me-tl').classList.remove('spin');
     }catch(e){ document.getElementById('me-tl').innerHTML=`<span class="spin">${t('w.fetchFail')}</span>`; }
@@ -1360,7 +1363,8 @@ async function initGoruntu(){
     + '<div class="lgrid"><div class="card pad">'
     + '<div class="sec-s" style="margin:0 0 10px">'+t('gz.pick')+'</div>'
     + '<div id="gz-samples" style="display:flex;gap:10px;flex-wrap:wrap"></div>'
-    + '<div style="margin-top:14px"><input type="file" id="gz-file" accept="image/*" aria-label="'+t('gz.upload')+'"></div>'
+    + '<div class="row" style="margin-top:14px;gap:10px"><label class="btn ghost small" style="cursor:pointer">'+icon('camera',15)+' '+t('gz.upload')
+    + '<input type="file" id="gz-file" accept="image/*" class="sr-only"></label><span id="gz-fname" class="small muted"></span></div>'
     + '<canvas id="gz-canvas" width="180" height="180" style="margin-top:12px;border-radius:12px;border:1px solid var(--line);max-width:100%"></canvas></div>'
     + '<div class="card pad"><div class="card-t">'+t('gz.result')+'</div>'
     + '<div id="gz-out"><span class="sec-s">'+t('gz.empty')+'</span></div></div></div>';
@@ -1431,6 +1435,7 @@ async function initGoruntu(){
     c.onclick=sec; c.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); sec(); } };
     box.appendChild(c); });
   document.getElementById('gz-file').onchange=(ev)=>{ const f=ev.target.files[0]; if(!f) return;
+    const fn=document.getElementById('gz-fname'); if(fn) fn.textContent=f.name;
     const im=new Image(); im.onload=()=>{ cx.drawImage(im,0,0,cv.width,cv.height); analyze(); URL.revokeObjectURL(im.src); };
     im.src=URL.createObjectURL(f); };
 }

@@ -43,5 +43,15 @@ class Settings(BaseSettings):
     # ticari zincir arayüzde çevrimdışı simüle edilir (backend'i çağırmaz).
     require_auth: bool = True
 
+    # QR kodlarının ve herkese açık pasaport bağlantılarının kullandığı kök adres.
+    # Boşsa isteğin adresi kullanılır (127.0.0.1 → yalnız bu bilgisayar). Stant/LAN
+    # modunda başlatıcı bunu yerel ağ IP'siyle ayarlar → ziyaretçinin telefonu QR'ı açar.
+    # ör. RELOOP_PUBLIC_BASE_URL=http://192.168.1.20:8000
+    public_base_url: str = ""
+
+    # Demo/sunum modu: POST /demo/reset (anahtarsız) örnek ekosistemi yeniden yükler.
+    # Başlatıcılar AÇAR; üretimde KAPALI kalmalı (varsayılan).
+    demo_mode: bool = False
+
 
 settings = Settings()

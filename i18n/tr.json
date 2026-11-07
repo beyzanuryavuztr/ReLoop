@@ -14,12 +14,10 @@
   "present.resetConfirm": "Demo sıfırlansın mı? Eklediğin partiler ve açık işlemler silinir; örnek veri yeniden yüklenir.",
   "present.resetDone": "Demo sıfırlandı — örnek veri yeniden yüklendi",
   "present.resetLocal": "Demo sıfırlandı (yerel kayıtlar temizlendi)",
-
   "badge.demo": "Demo verisi",
   "badge.planned": "Planlanan",
   "badge.plannedInt": "Canlı iletim planlanıyor",
   "badge.live": "Canlı",
-
   "tab.genel": "Genel Bakış",
   "tab.dmp": "DMP Oluştur",
   "tab.pazar": "Pazar & Eşleştirme",
@@ -32,7 +30,6 @@
   "tab.dashboard": "Kamu Panosu",
   "tab.entegrasyon": "UÇBS / TABS",
   "tab.etki": "Etki & Politika",
-
   "ws.lead": "Atık akışı",
   "ws.textile": "Tekstil firesi",
   "ws.leather": "Deri & suni deri",
@@ -41,18 +38,15 @@
   "ws.pack": "Ambalaj",
   "ws.active": "aktif pilot",
   "ws.note": "sonraki faz · mimari atık türünden bağımsız",
-
   "need.title": "{tab} canlı backend gerektirir",
   "need.body": "Kök klasördeki <code>baslat_windows.bat</code> (Windows) ya da <code>baslat_mac.command</code> (macOS) dosyasına çift tıklayın; arayüz <code>http://127.0.0.1:8000/app</code> adresinde açılır ve 12 sekmenin tamamı canlı gelir.",
   "need.manual": "Elle: <code>cd backend &amp;&amp; uvicorn app.main:app</code> · başka makine: <code>?api=http://SUNUCU:8000</code>",
-
   "hero.eyebrow": "Tekstil atığı için veri altyapısı",
   "hero.title": "Her fireye bir pasaport.<br><em>Her pasaporta bir alıcı.</em>",
   "hero.lead": "ReLoop, üretim öncesi tekstil firesine doğrulanabilir bir <b>Dijital Malzeme Pasaportu</b> verir, <b>açıklanabilir bir motorla</b> doğru geri dönüşümcüyle eşleştirir ve sonucu anonim olarak <b>UÇBS/TABS</b>'a bildirir.",
   "hero.tag1": "Bursa tekstil pilotu",
   "hero.tag2": "Kör teklif · escrow · fiyat keşfi",
   "hero.tag3": "AB DPP / ESPR uyumlu",
-
   "kpi.diverted": "Yönlendirilen malzeme",
   "kpi.divertedS": "depolama ve yakma yerine geri kazanıma",
   "kpi.co2": "Önlenen CO₂e",
@@ -67,7 +61,6 @@
   "u.tonnes": "ton",
   "u.mLitres": "milyon L",
   "u.mLitresLong": "milyon litre",
-
   "flow.title": "Uçtan uca akış",
   "flow.sub": "Fire ilanından kamu verisine altı adım",
   "flow.s1t": "Fire → DMP",
@@ -82,7 +75,6 @@
   "flow.s5d": "itibar güncellenir",
   "flow.s6t": "Kamu verisi",
   "flow.s6d": "UÇBS / TABS",
-
   "formula.title": "Eşleştirme skoru",
   "formula.tag": "açıklanabilir",
   "formula.sub": "Sert filtreyi geçen her aday için altı bileşen kademelidir — hiçbiri ölü sabit değildir. Örnek: rapordaki Uşak partisi.",
@@ -95,7 +87,7 @@
   "dist.max": "en yüksek",
   "dist.matched": "eşleşti",
   "dist.batches": "{n} parti",
-
+  "dist.batches.one": "{n} parti",
   "comp.lif": "Lif uyumu",
   "comp.lojistik": "Lojistik (mesafe)",
   "comp.miktar": "Miktar karşılama",
@@ -112,7 +104,6 @@
   "w.loading": "Yükleniyor…",
   "w.fetchFail": "Veri alınamadı",
   "w.calcFail": "Hesaplanamadı",
-
   "fabric.suprem": "süprem",
   "fabric.denim": "denim",
   "fabric.poplin": "poplin",
@@ -121,7 +112,6 @@
   "fiber.cotton": "Pamuk",
   "fiber.poly": "Polyester",
   "fiber.elastane": "Elastan",
-
   "inc.gsm": "Gramaj {g} g/m², {k} için beklenen {lo}–{hi} g/m² aralığının dışında",
   "inc.expPoly": "{k} tipik olarak polyesterdir, ama beyan {v} pamuk",
   "inc.expCotton": "{k} tipik olarak pamuktur, ama beyan {v} polyester",
@@ -134,7 +124,6 @@
   "hf.dist": "mesafe {v} km > {max} km",
   "hf.verified": "doğrulanmış parti isteniyor",
   "hf.pass": "geçti",
-
   "cmp.declOk": "UÇBS/TABS beyanı tutarlı",
   "cmp.declOkD": "Atık kodu {ak} beyanı geçerli",
   "cmp.declBadD": "DMP tutarsız → UÇBS/TABS beyanı reddedilir",
@@ -156,7 +145,6 @@
   "verdict.UYGUN": "UYGUN",
   "verdict.UYARI": "UYARI",
   "verdict.ENGELLİ": "ENGELLİ",
-
   "mv.eyebrow": "Çift mevzuat",
   "mv.title": "Mevzuat & uygunluk",
   "mv.sub": "Her partiyi iki katmanda değerlendiririz. <b>Devlet</b> katmanı (UÇBS/TABS, atık kodu) sağlanmazsa işlem hukuken açılamaz — <b>engellenir</b>. <b>Firma</b> katmanı (GRS/OEKO-TEX/ZDHC kabul kriterleri) sağlanmazsa alıcı reddedebilir — <b>uyarılır</b>.",
@@ -165,16 +153,15 @@
   "mv.legalBlockD": "UÇBS/TABS beyanı düzeltilmeden hiçbir firmayla işlem açılamaz — fiziksel eşleşme iyi olsa bile.",
   "mv.declInvalid": "beyan geçersiz",
   "mv.source": "Kaynak",
-
   "pazar.pick": "Alıcı talebi (geri dönüşümcü)",
   "pazar.ranked": "Sıralı eşleşmeler",
   "pazar.rankedSub": "Aşama 1 filtresini geçen adaylar, Aşama 2 skoruna göre sıralı. Detay için seç.",
   "pazar.empty": "Soldan bir eşleşme seç — açıklanabilir skor kırılımı, menzil haritası ve kör teklif/escrow akışı burada görünür.",
   "pazar.count": "{n} uygun aday",
+  "pazar.count.one": "{n} uygun aday",
   "pazar.none": "Bu talebin sert filtresini geçen aday yok. Başka bir alıcı talebi seç.",
   "pazar.noneDetail": "Uygun aday olmadığı için gösterilecek detay yok.",
   "pazar.rowAria": "{id}, {k}, {c} pamuk, eşleşme skoru {s}",
-
   "match.seller": "Satıcı · anlaşmaya kadar gizli",
   "match.buyer": "Alıcı · anlaşmaya kadar gizli",
   "match.recycler": "geri dönüşümcü",
@@ -188,7 +175,6 @@
   "map.lSel": "Seçili eşleşme",
   "map.lOther": "Diğer uygun adaylar",
   "map.lRings": "halkalar = menzil · sert filtre {km} km",
-
   "esc.s1": "Kilitlendi",
   "esc.s1d": "Alıcının ödemesi emanet (escrow) hesabında kilitlendi.",
   "esc.s2": "Sevkiyatta",
@@ -225,7 +211,6 @@
   "esc.logCounterOk": "Karşı teklif kabul edildi: {c} TL/kg",
   "esc.logEscrow": "Escrow açıldı — ödeme kilitlendi",
   "esc.logDone": "İşlem tamamlandı; üretici itibarı +0,01",
-
   "dmp.title": "Yeni fire partisi",
   "dmp.sub": "Alanları değiştir; sistem <b>anında</b> tutarsızlık kontrolü yapar ve pazardaki en iyi eşleşmeyi canlı bulur.",
   "dmp.city": "Şehir",
@@ -253,6 +238,7 @@
   "dmp.belowThr": "skor eşiğin altında",
   "dmp.noMatch": "Şu an pazarda eşik üstü eşleşme yok — örn. {r}. Kompozisyonu, fiyatı ya da miktarı değiştirip dene.",
   "dmp.nWarn": "{n} uyarı",
+  "dmp.nWarn.one": "{n} uyarı",
   "dmp.consistent": "tutarlı",
   "dmp.del": "Sil",
   "dmp.delAria": "{id} kaydını sil",
@@ -263,8 +249,8 @@
   "dmp.tDb": "Gerçek veritabanına da yazıldı: {code}",
   "dmp.tAdded": "“{id}” pazara eklendi",
   "dmp.tAddedW": "“{id}” pazara eklendi ({n} uyarıyla)",
+  "dmp.tAddedW.one": "“{id}” pazara eklendi ({n} uyarıyla)",
   "dmp.tDeleted": "{id} silindi",
-
   "pp.type": "Dijital Malzeme Pasaportu",
   "pp.verified": "NIR/lab doğrulanmış",
   "pp.declared": "Beyan",
@@ -276,7 +262,6 @@
   "pp.ewc": "Atık kodu",
   "pp.floor": "Taban fiyat",
   "pp.rep": "Fabrika itibarı",
-
   "dash.eyebrow": "Kamu & OSB görünümü",
   "dash.title": "Ulusal döngüsellik panosu",
   "dash.sub": "Anonim ve agrega — Bakanlık ve OSB'ler için. Firma kimliği ve fiyat verisi asla paylaşılmaz.",
@@ -302,7 +287,6 @@
   "eq.pyD": "bu kadar kişinin 1 yıllık su kullanımı (150 L/gün)",
   "eq.tonD": "depolama ve yakmadan kurtarılan tekstil firesi",
   "eq.note": "<b>*</b> CO₂e ve su, temeldeki LCA katsayılarına (varsayım + kaynak) dayalı <b>tahminlerdir</b>; akredite ölçüm değildir. Eşdeğerlikler kaba, açıklayıcı dönüşümlerdir. <b>Yönlendirilen malzeme</b>, partinin tümüyle yönlendirildiği <b>potansiyel üst sınırdır</b>; talep kapasitesiyle sınırlı konservatif değer daha düşüktür.",
-
   "ent.eyebrow": "Kamu entegrasyonu",
   "ent.title": "UÇBS / TABS bildirimi",
   "ent.sub": "Ulusal Çevre Bilgi Sistemi (UÇBS) atık beyanını (TABS), taşımayı (MoTAT) ve kütle dengesini (KDS) tek çatıda toplar. UÇBS <b>ne üretildiğini</b> görür; ReLoop <b>ne geri kazanıldığını</b> ekler.",
@@ -333,6 +317,7 @@
   "ent.okNote": "Yerel şema doğrulaması <b>geçti</b>. Bu ortamda ağ çağrısı yapılmaz: <b>şema doğrulaması gerçektir</b>, UÇBS'ye canlı iletim ise kimlik doğrulamalı REST/OGC API ile yapılacaktır.",
   "ent.tOk": "Şema doğrulaması geçti ✓",
   "ent.tErr": "{n} şema hatası",
+  "ent.tErr.one": "{n} şema hatası",
   "sch.missing": "'{k}' alanı eksik",
   "sch.num": "'{k}' sayı olmalı",
   "sch.str": "'{k}' metin olmalı",
@@ -343,7 +328,6 @@
   "sch.max": "'{k}' {v} üstünde",
   "sch.eq": "'{k}' değeri {v} olmalı",
   "sch.kvkk": "KVKK: '{k}' agrega yükte bulunmamalı",
-
   "why.eyebrow": "Değer önerisi",
   "why.title": "Aracıya değil,<br><em>güvenilir bir ticaret rayına.</em>",
   "why.lead": "Aracı komisyon alır, riski size bırakır. Doğrudan anlaşmada ise güvence yoktur. ReLoop taraf bulmaktan fazlasını yapar: <b>atlanamayan</b> değer üretir.",
@@ -385,7 +369,6 @@
   "why.r5": "UÇBS / TABS",
   "why.r5v": "otomatik uyum",
   "why.net": "Net avantaj",
-
   "opt.eyebrow": "Çok amaçlı optimizasyon",
   "opt.title": "Karbon, maliyet, mesafe, değer",
   "opt.lead": "Bir talep için eşleşmeleri karbon, maliyet, mesafe ve değer ağırlıklarıyla anında yeniden sırala. Pareto cephesi (domine edilmeyen seçenekler) vurgulanır; kaskad hiçbir firenin eşleşmesiz kalmadığını gösterir.",
@@ -413,7 +396,6 @@
   "casc.rdf": "RDF / enerji",
   "casc.src": "Fire · {n} parti",
   "casc.aria": "Malzeme akışı (MFA)",
-
   "pr.eyebrow": "Fiyat keşfi",
   "pr.title": "Fire endeksi & hedonik fiyat",
   "pr.lead": "Lif sınıfı, kalite ve bölgeye göre canlı fiyat göstergesi; parti özelliklerinden fiyat tahmin eden hedonik regresyon (önerilen fiyat + güven aralığı).",
@@ -425,7 +407,6 @@
   "pr.suggested": "Önerilen:",
   "pr.band": "%90 aralık",
   "pr.noData": "Model için yeterli veri yok",
-
   "im.eyebrow": "Kamu & politika",
   "im.title": "Ulusal etki motoru",
   "im.lead": "Ulusal ölçeğe projeksiyon ve “ne olurdu?” senaryoları — Türkiye'nin 2053 net-sıfır ve 2030 NDC hedefleri, kurulmakta olan ulusal ETS ve AB ESPR / Dijital Ürün Pasaportu bağlamında. Her sayı varsayım, yöntem ve kaynağıyla birlikte.",
@@ -457,19 +438,19 @@
   "im.rev3": "Üç katmanlı gelir",
   "im.heat": "Bölgesel fire yoğunluğu",
   "im.open": "Anonim/agrega açık veri — kişisel veya firma verisi yok ({l}).",
-
   "me.eyebrow": "Menşe zinciri",
   "me.title": "Kurcalanamayan menşe",
   "me.lead": "Her pasaportun değişmez bir SHA-256 olay zinciri vardır: her halka bir öncekinin hash'ini taşır. QR/NFC herkese açık pasaport sayfasını açar; GRS ruhunda menşe belgesi ve AB-DPP JSON-LD tek tıkla üretilir.",
   "me.pick": "Pasaport",
   "me.timeline": "Menşe zaman tüneli",
   "me.links": "{n} halka",
+  "me.links.one": "{n} halka",
   "me.ok": "Zincir sağlam — {n} / {n} halka doğrulandı",
+  "me.ok.one": "Zincir sağlam — {n} / {n} halka doğrulandı",
   "me.bad": "Zincir bozuk — kurcalama tespit edildi",
   "me.public": "Açık pasaport sayfası",
   "me.grs": "GRS PDF",
   "me.status": "Durum",
-
   "gz.eyebrow": "Görüntü zekâsı",
   "gz.title": "Fotoğraftan pasaporta",
   "gz.lead": "Kumaş fotoğrafının <b>rengi</b>, <b>dokusu</b> ve <b>kontaminasyonu</b> istemci tarafında analiz edilir. <b>Gerçek bir evrişimli sinir ağı (MobileNet)</b> tarayıcıda çalışır ve lif ailesini few-shot referansla tahmin eder. Özel donanım gerekmez.",
@@ -511,14 +492,11 @@
   "col.green": "yeşil",
   "col.beige": "bej / krem",
   "col.mixed": "karışık",
-
   "sys.live": "Canlı backend",
   "sys.stack": "FastAPI + kalıcı veritabanı · motor <code>reloop.py</code>",
   "sys.counts": "{b} DMP · {d} talep · {m} eşleşme · {t} ton yönlendirildi",
   "sys.sample": "Örnek pasaport",
-
   "foot.l1": "Tekstil firesi için Dijital Malzeme Pasaportu, açıklanabilir eşleştirme ve kamu raporlaması",
   "foot.l2": "© 2026 ReLoop · Sentetik demo verisiyle çalışır · UÇBS/TABS iletimi örnek akışla gösterilir",
-
   "_data": {}
 }

@@ -14,12 +14,10 @@
   "present.resetConfirm": "Reset the demo? Batches you added and open transactions will be cleared, and the sample dataset reloaded.",
   "present.resetDone": "Demo reset — sample data reloaded",
   "present.resetLocal": "Demo reset (local records cleared)",
-
   "badge.demo": "Demo data",
   "badge.planned": "Planned",
   "badge.plannedInt": "Live submission planned",
   "badge.live": "Live",
-
   "tab.genel": "Overview",
   "tab.dmp": "Create Passport",
   "tab.pazar": "Marketplace",
@@ -32,7 +30,6 @@
   "tab.dashboard": "Public Dashboard",
   "tab.entegrasyon": "Government Reporting",
   "tab.etki": "Impact & Policy",
-
   "ws.lead": "Waste streams",
   "ws.textile": "Textile offcuts",
   "ws.leather": "Leather & synthetics",
@@ -41,18 +38,15 @@
   "ws.pack": "Packaging",
   "ws.active": "live pilot",
   "ws.note": "next phase · the architecture is waste-type agnostic",
-
   "need.title": "{tab} needs the live backend",
   "need.body": "Double-click <code>baslat_windows.bat</code> (Windows) or <code>baslat_mac.command</code> (macOS) in the project folder. The app opens at <code>http://127.0.0.1:8000/app</code> with all 12 tabs live.",
   "need.manual": "Manual: <code>cd backend &amp;&amp; uvicorn app.main:app</code> · another machine: <code>?api=http://HOST:8000</code>",
-
   "hero.eyebrow": "Data infrastructure for textile waste",
   "hero.title": "Every offcut, a passport.<br><em>Every passport, a buyer.</em>",
   "hero.lead": "ReLoop gives pre-consumer textile waste a verifiable <b>Digital Material Passport</b>, matches it to the right recycler with an <b>explainable engine</b>, and reports the outcome anonymously to Türkiye's national waste registry, <b>UÇBS/TABS</b>.",
   "hero.tag1": "Bursa textile pilot",
   "hero.tag2": "Blind bidding · escrow · price discovery",
   "hero.tag3": "EU DPP / ESPR ready",
-
   "kpi.diverted": "Material diverted",
   "kpi.divertedS": "from landfill and incineration into recycling",
   "kpi.co2": "CO₂e avoided",
@@ -67,7 +61,6 @@
   "u.tonnes": "t",
   "u.mLitres": "M litres",
   "u.mLitresLong": "million litres",
-
   "flow.title": "End-to-end flow",
   "flow.sub": "Six steps from offcut listing to public data",
   "flow.s1t": "Offcut → Passport",
@@ -82,7 +75,6 @@
   "flow.s5d": "reputation updated",
   "flow.s6t": "Public data",
   "flow.s6d": "UÇBS / TABS",
-
   "formula.title": "Match score",
   "formula.tag": "explainable",
   "formula.sub": "Every candidate that clears the hard filters is scored on six graded components — none is a dead constant. Example: the Uşak batch from our evaluation report.",
@@ -95,7 +87,7 @@
   "dist.max": "highest",
   "dist.matched": "matched",
   "dist.batches": "{n} batches",
-
+  "dist.batches.one": "{n} batch",
   "comp.lif": "Fibre fit",
   "comp.lojistik": "Logistics (distance)",
   "comp.miktar": "Quantity coverage",
@@ -112,7 +104,6 @@
   "w.loading": "Loading…",
   "w.fetchFail": "Could not load data",
   "w.calcFail": "Could not calculate",
-
   "fabric.suprem": "single jersey",
   "fabric.denim": "denim",
   "fabric.poplin": "poplin",
@@ -121,7 +112,6 @@
   "fiber.cotton": "Cotton",
   "fiber.poly": "Polyester",
   "fiber.elastane": "Elastane",
-
   "inc.gsm": "Weight {g} g/m² is outside the expected {lo}–{hi} g/m² for {k}",
   "inc.expPoly": "{k} is typically polyester, but {v} cotton was declared",
   "inc.expCotton": "{k} is typically cotton, but {v} polyester was declared",
@@ -134,7 +124,6 @@
   "hf.dist": "distance {v} km > {max} km",
   "hf.verified": "a verified batch is required",
   "hf.pass": "passed",
-
   "cmp.declOk": "UÇBS/TABS declaration consistent",
   "cmp.declOkD": "Declaration under waste code {ak} is valid",
   "cmp.declBadD": "Passport is inconsistent → the UÇBS/TABS declaration would be rejected",
@@ -156,7 +145,6 @@
   "verdict.UYGUN": "ELIGIBLE",
   "verdict.UYARI": "WARNING",
   "verdict.ENGELLİ": "BLOCKED",
-
   "mv.eyebrow": "Two-layer compliance",
   "mv.title": "Regulation & eligibility",
   "mv.sub": "Every batch is checked against two layers. If the <b>government</b> layer (UÇBS/TABS, waste code) fails, the deal cannot legally proceed — it is <b>blocked</b>. If the <b>buyer</b> layer (GRS / OEKO-TEX / ZDHC acceptance criteria) fails, the buyer may reject it — you get a <b>warning</b>.",
@@ -165,16 +153,15 @@
   "mv.legalBlockD": "Until the UÇBS/TABS declaration is corrected, no deal can be opened with any buyer — however good the physical match.",
   "mv.declInvalid": "declaration invalid",
   "mv.source": "Source",
-
   "pazar.pick": "Buyer request (recycler)",
   "pazar.ranked": "Ranked matches",
   "pazar.rankedSub": "Candidates that pass the stage-1 filters, ranked by the stage-2 score. Select one for details.",
   "pazar.empty": "Pick a match on the left — the explainable score breakdown, range map and blind-bid / escrow flow appear here.",
   "pazar.count": "{n} eligible candidates",
+  "pazar.count.one": "{n} eligible candidate",
   "pazar.none": "No candidate passes this request's hard filters. Try another buyer request.",
   "pazar.noneDetail": "No eligible candidates, so there is nothing to show.",
   "pazar.rowAria": "{id}, {k}, {c} cotton, match score {s}",
-
   "match.seller": "Seller · hidden until the deal",
   "match.buyer": "Buyer · hidden until the deal",
   "match.recycler": "recycler",
@@ -188,7 +175,6 @@
   "map.lSel": "Selected match",
   "map.lOther": "Other eligible candidates",
   "map.lRings": "rings = range · hard limit {km} km",
-
   "esc.s1": "Locked",
   "esc.s1d": "The buyer's payment is locked in escrow.",
   "esc.s2": "In transit",
@@ -225,7 +211,6 @@
   "esc.logCounterOk": "Counter-offer accepted: {c} TRY/kg",
   "esc.logEscrow": "Escrow opened — payment locked",
   "esc.logDone": "Transaction complete; producer reputation +0.01",
-
   "dmp.title": "New offcut batch",
   "dmp.sub": "Change any field — the passport is checked for inconsistencies <b>instantly</b> and the best match in the marketplace is found live.",
   "dmp.city": "City",
@@ -253,6 +238,7 @@
   "dmp.belowThr": "score below the threshold",
   "dmp.noMatch": "No match above the threshold right now — e.g. {r}. Try changing the composition, price or quantity.",
   "dmp.nWarn": "{n} warnings",
+  "dmp.nWarn.one": "{n} warning",
   "dmp.consistent": "consistent",
   "dmp.del": "Delete",
   "dmp.delAria": "Delete record {id}",
@@ -263,8 +249,8 @@
   "dmp.tDb": "Also written to the live database: {code}",
   "dmp.tAdded": "“{id}” listed on the marketplace",
   "dmp.tAddedW": "“{id}” listed on the marketplace (with {n} warnings)",
+  "dmp.tAddedW.one": "“{id}” listed on the marketplace (with {n} warning)",
   "dmp.tDeleted": "{id} deleted",
-
   "pp.type": "Digital Material Passport",
   "pp.verified": "Verified · NIR / lab",
   "pp.declared": "Declared",
@@ -276,7 +262,6 @@
   "pp.ewc": "EWC waste code",
   "pp.floor": "Floor price",
   "pp.rep": "Factory reputation",
-
   "dash.eyebrow": "Ministry & industrial-zone view",
   "dash.title": "National circularity dashboard",
   "dash.sub": "Anonymous and aggregated — built for the Ministry and organised industrial zones. Company identities and prices are never shared.",
@@ -302,7 +287,6 @@
   "eq.pyD": "a year of water use for this many people (150 L/day)",
   "eq.tonD": "of textile offcuts kept out of landfill and incineration",
   "eq.note": "<b>*</b> CO₂e and water are <b>estimates</b> based on underlying LCA coefficients (assumption + source), not accredited measurements. Equivalences are rough, illustrative conversions. <b>Material diverted</b> is a <b>potential upper bound</b> assuming whole batches are routed; the conservative value, capped by buyer capacity, is lower.",
-
   "ent.eyebrow": "Government integration",
   "ent.title": "UÇBS / TABS reporting",
   "ent.sub": "Türkiye's National Environmental Information System (UÇBS) brings waste declarations (TABS), transport (MoTAT) and mass balance (KDS) under one roof. UÇBS sees <b>what was produced</b>; ReLoop adds <b>what was recovered</b>.",
@@ -333,6 +317,7 @@
   "ent.okNote": "Local schema validation <b>passed</b>. No network call is made here: <b>the schema check is real</b>, while live submission to UÇBS will go through an authenticated REST/OGC API.",
   "ent.tOk": "Schema validation passed ✓",
   "ent.tErr": "{n} schema errors",
+  "ent.tErr.one": "{n} schema error",
   "sch.missing": "field '{k}' is missing",
   "sch.num": "'{k}' must be a number",
   "sch.str": "'{k}' must be text",
@@ -343,7 +328,6 @@
   "sch.max": "'{k}' is above {v}",
   "sch.eq": "'{k}' must be {v}",
   "sch.kvkk": "KVKK: '{k}' must not appear in an aggregated payload",
-
   "why.eyebrow": "Value proposition",
   "why.title": "Not a middleman,<br><em>a trusted trading rail.</em>",
   "why.lead": "Brokers take a cut and leave you the risk. Dealing directly gives you no protection. ReLoop does more than find a counterparty — it creates value you <b>can't route around</b>.",
@@ -385,7 +369,6 @@
   "why.r5": "UÇBS / TABS",
   "why.r5v": "automatic compliance",
   "why.net": "Net advantage",
-
   "opt.eyebrow": "Multi-objective optimisation",
   "opt.title": "Carbon, cost, distance, value",
   "opt.lead": "Re-rank the matches for any request instantly by weighting carbon, cost, distance and value. The Pareto front (non-dominated options) is highlighted, and the cascade shows that no offcut is left without a route.",
@@ -413,7 +396,6 @@
   "casc.rdf": "RDF / energy",
   "casc.src": "Offcuts · {n} batches",
   "casc.aria": "Material flow (MFA)",
-
   "pr.eyebrow": "Price discovery",
   "pr.title": "Offcut index & hedonic pricing",
   "pr.lead": "A live price signal by fibre class, grade and region — plus a hedonic regression that predicts price from batch attributes (suggested price + confidence band).",
@@ -425,7 +407,6 @@
   "pr.suggested": "Suggested:",
   "pr.band": "90% band",
   "pr.noData": "Not enough data for the model",
-
   "im.eyebrow": "Public sector & policy",
   "im.title": "National impact engine",
   "im.lead": "Scale-up projections and “what if?” scenarios, framed by Türkiye's 2053 net-zero and 2030 NDC targets, its emerging national ETS, and the EU ESPR / Digital Product Passport. Every number comes with its assumption, method and source.",
@@ -457,19 +438,19 @@
   "im.rev3": "Three revenue layers",
   "im.heat": "Regional offcut density",
   "im.open": "Anonymous, aggregated open data — no personal or company data ({l}).",
-
   "me.eyebrow": "Chain of custody",
   "me.title": "Tamper-evident provenance",
   "me.lead": "Every passport carries an immutable SHA-256 event chain: each link embeds the hash of the one before it. A QR/NFC tag opens the public passport page, and a GRS-style provenance certificate and EU DPP JSON-LD are one click away.",
   "me.pick": "Passport",
   "me.timeline": "Provenance timeline",
   "me.links": "{n} links",
+  "me.links.one": "{n} link",
   "me.ok": "Chain intact — {n} of {n} links verified",
+  "me.ok.one": "Chain intact — {n} of {n} link verified",
   "me.bad": "Chain broken — tampering detected",
   "me.public": "Public passport page",
   "me.grs": "GRS PDF",
   "me.status": "Status",
-
   "gz.eyebrow": "Vision AI",
   "gz.title": "From photo to passport",
   "gz.lead": "The fabric photo's <b>colour</b>, <b>texture</b> and <b>contamination</b> are analysed client-side. A <b>real convolutional neural network (MobileNet)</b> runs in the browser and estimates the fibre family against few-shot references. No special hardware needed.",
@@ -511,15 +492,12 @@
   "col.green": "green",
   "col.beige": "beige / cream",
   "col.mixed": "mixed",
-
   "sys.live": "Live backend",
   "sys.stack": "FastAPI + persistent database · engine <code>reloop.py</code>",
   "sys.counts": "{b} passports · {d} requests · {m} matches · {t} t diverted",
   "sys.sample": "Sample passport",
-
   "foot.l1": "Digital Material Passports, explainable matching and public reporting for textile offcuts",
   "foot.l2": "© 2026 ReLoop · Runs on synthetic demo data · UÇBS/TABS submission shown with a sample flow",
-
   "_data": {
     "GRS'li geri dönüşüm ipliği": "GRS-certified recycled yarn",
     "Shoddy elyaf geri dönüşümü": "Shoddy fibre recycling",

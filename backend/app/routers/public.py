@@ -101,3 +101,16 @@ def reseed(dataset: str = "canonical", db: Session = Depends(get_db),
            if r["dataset"] == "canonical"
            else "Yarı-gerçek ikinci koşu (gerçek coğrafya: 120/400/90, seed=2026)")
     return SeedResult(message=msg, **r)
+
+
+@router.post("/demo/reset", response_model=SeedResult,
+             summary="Demo: örnek ekosistemi sıfırla (yalnız demo modunda)")
+def demo_reset(db: Session = Depends(get_db)):
+    """Stant/sunum için: tüm işlemleri ve eklenen pasaportları siler, kanonik örnek
+    ekosistemi yeniden yükler. YALNIZ RELOOP_DEMO_MODE=true iken açıktır (başlatıcılar
+    açar); üretimde kapalıdır → anahtarsız yıkıcı uç dışarıya açılmaz."""
+    from ..config import settings
+    if not settings.demo_mode:
+        raise HTTPException(403, "Demo modu kapalı (RELOOP_DEMO_MODE)")
+    r = seed_load(db, dataset="canonical")
+    return SeedResult(message="Referans ekosistem (80 fabrika / 250 parti / 60 talep, seed=42)", **r)

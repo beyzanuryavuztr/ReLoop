@@ -10,14 +10,17 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+import json
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .config import settings
 from .db import Base, SessionLocal, engine
+from .i18n import EXACT, lang_of, translate
 from .models import Batch
 from .routers import (commerce, impact, intelligence, matching, passports,
                       public, trade, trust)
@@ -34,6 +37,22 @@ teslim doğrulama → **SHA-256 menşe hash zinciri**.
 Motor `reloop.py` çekirdeğini birebir kullanır (tek doğruluk kaynağı); sentetik ve
 yarı-gerçek (gerçek coğrafya/katsayı) iki veri seti ile doğrulanır.
 """
+
+
+DESCRIPTION_EN = """
+**ReLoop** — the transaction backbone of a public-sector-integrated B2B circularity
+platform that turns pre-consumer textile offcuts into traded material.
+
+Everything is written to a persistent database: Digital Material Passport (DMP) →
+explainable matching → blind bid / escrow → delivery verification →
+**SHA-256 provenance hash chain**.
+
+The engine reuses the `reloop.py` core verbatim (single source of truth) and is
+validated on two datasets: synthetic and semi-real (real geography and coefficients).
+
+Responses are in Turkish by default; send `Accept-Language: en` or `?lang=en` for English.
+"""
+EXACT[DESCRIPTION] = DESCRIPTION_EN
 
 
 @asynccontextmanager
@@ -71,6 +90,24 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def i18n_middleware(request: Request, call_next):
+    """Accept-Language: en (ya da ?lang=en) → JSON yanıtındaki kullanıcıya görünen
+    metinleri İngilizceye çevirir. TR varsayılan; iş mantığı ve testler değişmez."""
+    response = await call_next(request)
+    if lang_of(request) != "en" or not response.headers.get("content-type", "").startswith("application/json"):
+        return response
+    body = b"".join([chunk async for chunk in response.body_iterator])
+    try:
+        data = translate(json.loads(body))
+    except ValueError:
+        return Response(body, status_code=response.status_code, headers=dict(response.headers))
+    out = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    headers = {k: v for k, v in response.headers.items() if k.lower() != "content-length"}
+    headers["content-language"] = "en"
+    return Response(out, status_code=response.status_code, headers=headers, media_type="application/json")
+
 
 app.include_router(passports.router)
 app.include_router(matching.router)
@@ -119,4 +156,4 @@ def root():
 
 @app.get("/health", tags=["Sistem"], summary="Sağlık kontrolü")
 def health():
-    return {"status": "ok", "db": settings.database_url.split(":")[0]}
+    return {"status": "ok", "db": settings.database_url.split(":")[0], "demo_mode": settings.demo_mode}

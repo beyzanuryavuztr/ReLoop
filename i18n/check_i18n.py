@@ -27,6 +27,8 @@ for k in sorted(ke - kt):
 
 used = set(re.findall(r"\bt\('([A-Za-z0-9_.İ]+)'", js))
 used |= set(re.findall(r"islemLog\('([A-Za-z0-9_.]+)'", js))
+for k in re.findall(r"\btn\('([A-Za-z0-9_.]+)'", js):   # sayıya duyarlı: k ve k.one
+    used |= {k, k + ".one"}
 used |= set(re.findall(r"\{k:'(ws\.[a-z]+)'", js))
 used |= set(re.findall(r'data-i18n(?:-html|-ph|-aria)?="([^"]+)"', html))
 # dinamik anahtarlar (önek + bilinen sonekler)
