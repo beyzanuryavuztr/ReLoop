@@ -33,6 +33,8 @@ EVENT_TR = {
     "DELIVERED": "Teslim edildi", "VERIFIED": "Teslim doğrulandı",
     "SUSPENDED": "Emanet askıya alındı / uyuşmazlık", "COMPLETED": "İşlem tamamlandı",
     "CANCELLED": "İşlem iptal / iade",
+    "COMPOSITION_VERIFIED": "Kompozisyon NIR/lab ile doğrulandı",
+    "INCONSISTENCY_FLAGGED": "DMP tutarsızlığı işaretlendi",
 }
 
 

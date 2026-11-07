@@ -1310,6 +1310,8 @@ async function initMense(){
       document.getElementById('me-tl').classList.remove('spin');
     }catch(e){ document.getElementById('me-tl').innerHTML=`<span class="spin">${t('w.fetchFail')}</span>`; }
   };
+  // Açılışta zinciri en zengin olan pasaport: NIR/lab doğrulanmış ilk parti
+  const rich = ps.find(p=>p.dogrulanmis); if (rich) sel.value = rich.code;
   sel.onchange=load; load();
 }
 

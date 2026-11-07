@@ -80,6 +80,9 @@ def create_passport(payload: BatchIn, db: Session = Depends(get_db),
             "gramaj": b.gramaj, "sehir": b.city, "dogrulanmis": b.dogrulanmis,
             "waste_code": b.waste_code, "inconsistencies": uyari,
         }, commit=False)
+        if uyari:
+            append_event(db, b, "INCONSISTENCY_FLAGGED", {"warnings": uyari}, commit=False)
+        append_event(db, b, "LISTED", {"status": "listed"}, commit=False)
         db.add(AuditLog(actor=f.name, action="create_dmp", entity="batch", entity_id=code,
                         detail=f"{b.kumas} {b.miktar_kg:.0f} kg, {len(uyari)} uyarı"))
     db.refresh(b)

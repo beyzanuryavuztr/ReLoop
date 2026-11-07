@@ -102,6 +102,15 @@ def load(db, dataset: str = "canonical") -> dict:
             "dogrulanmis": b.dogrulanmis, "waste_code": b.waste_code,
             "inconsistencies": uyari,
         }, commit=False)
+        # Partinin verisinin zaten taşıdığı gerçeklerden türeyen menşe olayları
+        # (uydurma değil): tutarsızlık işareti, NIR/lab doğrulaması, pazara listeleme.
+        if uyari:
+            append_event(db, b, "INCONSISTENCY_FLAGGED", {"warnings": uyari}, commit=False)
+        if b.dogrulanmis:
+            append_event(db, b, "COMPOSITION_VERIFIED", {"method": "NIR/lab", "pamuk": b.pamuk,
+                                                         "polyester": b.polyester, "elastan": b.elastan},
+                         commit=False)
+        append_event(db, b, "LISTED", {"status": "listed"}, commit=False)
 
     # --- Alıcı talepleri + geri dönüşümcü aktörler ---
     for t in talepler:

@@ -43,6 +43,8 @@ EXACT: dict[str, str] = {
     "Emanet askıya alındı / uyuşmazlık": "Escrow suspended / dispute",
     "İşlem tamamlandı": "Transaction completed",
     "İşlem iptal / iade": "Transaction cancelled / refunded",
+    "Kompozisyon NIR/lab ile doğrulandı": "Composition verified (NIR / lab)",
+    "DMP tutarsızlığı işaretlendi": "Passport inconsistency flagged",
     # parti durumu
     "listed": "listed", "matched": "matched", "sold": "sold",
     # lif sınıfları (fiyat endeksi / açık veri)
