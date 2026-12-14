@@ -188,14 +188,13 @@ The suites cover:
 | `docs/` | Screenshots and the design exploration (three visual directions) |
 | `tools/report/` | Scripts that produced the competition report (not needed to run the app) |
 
-## Team — Arge-T ZeroCode
+## Team
 
 | Role | Name |
 |---|---|
-| Advisor | Asst. Prof. Dr. Tuğçem Partal |
-| Team captain — coordination, business model, backend / API | Beyzanur Yavuz |
-| Software architecture, matching engine, interface | Şevval Asi |
-| Mathematical modelling, data analysis | Zehra Ürkmez |
+| Co-founder & CEO — coordination, business model, backend / API | Beyzanur Yavuz |
+| Co-founder & CTO — matching engine, interface, infrastructure | Şevval Asi |
+| Software Architect — architecture, algorithms, regulatory compliance | Asst. Prof. Dr. Tuğçem Partal |
 
 ## License
 
