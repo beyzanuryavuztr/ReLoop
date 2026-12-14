@@ -442,7 +442,7 @@
   "im.open": "Anonymous, aggregated open data — no personal or company data ({l}).",
   "me.eyebrow": "Chain of custody",
   "me.title": "Tamper-evident provenance",
-  "me.lead": "Every passport carries an immutable SHA-256 event chain: each link embeds the hash of the one before it. A QR/NFC tag opens the public passport page, and a GRS-style provenance certificate and EU DPP JSON-LD are one click away.",
+    "me.lead": "Every passport carries a SHA-256 event chain: each link embeds the hash of the one before it, so any later change breaks the chain and shows up on verification. A QR/NFC tag opens the public passport page, and a GRS-style provenance certificate and EU DPP JSON-LD are one click away.",
   "me.pick": "Passport",
   "me.timeline": "Provenance timeline",
   "me.links": "{n} links",
