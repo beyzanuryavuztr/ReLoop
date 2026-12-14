@@ -31,7 +31,7 @@ Türkiye'nin tekstil fabrikaları her yıl yüz binlerce ton **üretim öncesi f
 1. **Fire → pasaport.** Fabrika partiyi fotoğraflar ve kompozisyonunu beyan eder. ReLoop bir **Dijital Malzeme Pasaportu (DMP)** üretir ve tutarsızlıkları anında yakalar.
 2. **Açıklanabilir eşleştirme.** Önce sert filtreler uygulanır, ardından altı bileşenli kademeli bir skor hesaplanır. Her eşleşme tam kırılımıyla gösterilir.
 3. **Kör teklif → escrow.** Kimlikler anlaşmaya kadar gizlidir. Ödeme, teslim doğrulanana dek emanette tutulur; bu yüzden platformu atlamak taraflara avantaj sağlamaz.
-4. **Kurcalanamayan menşe.** Her olay bir **SHA-256 hash zincirine** eklenir. QR/NFC herkese açık pasaport sayfasını açar; GRS ruhunda belge ve AB DPP JSON-LD üretilir.
+4. **Kayıtlı menşe.** Her olay bir **SHA-256 hash zincirine** eklenir; sonradan yapılan değişiklik doğrulamada görünür. QR/NFC herkese açık pasaport sayfasını açar; GRS ruhunda belge ve AB DPP JSON-LD üretilir.
 5. **Kamu verisi.** Bakanlık için anonim ve agrega raporlama: şeması doğrulanmış UÇBS/TABS yükü. Firma kimliği ve fiyat hiçbir zaman paylaşılmaz.
 
 | | |
