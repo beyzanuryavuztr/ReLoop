@@ -103,10 +103,9 @@ python i18n/check_i18n.py                                          # TR/EN sözl
 
 | Rol | İsim | Sorumluluk |
 |---|---|---|
-| Danışman | Dr. Öğr. Üyesi Tuğçem Partal | Mimari ve algoritma gözetimi, mevzuat uyumu |
-| Takım Kaptanı | Beyzanur Yavuz | Koordinasyon, iş modeli, arka uç/API |
-| Üye | Şevval Asi | Yazılım mimarisi, eşleştirme motoru, arayüz |
-| Üye | Zehra Ürkmez | Matematiksel modelleme, veri analizi |
+| Kurucu – CEO | Beyzanur Yavuz | Koordinasyon, iş modeli, arka uç/API |
+| Kurucu – CTO | Şevval Asi | Eşleştirme motoru, arayüz, altyapı |
+| Yazılım Mimarı | Dr. Öğr. Üyesi Tuğçem Partal | Yazılım mimarisi, algoritma, mevzuat uyumu |
 
 ## Lisans
 
